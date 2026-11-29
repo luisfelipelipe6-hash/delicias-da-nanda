@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperar senha | Delícias da Nanda</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header>
+<h1>Delícias da Nanda</h1>
+<p>Recuperação de acesso</p>
+</header>
+<main>
+<section>
+<h2>Esqueceu sua senha?</h2>
+<p>Digite seu e-mail para receber um link de recuperação.</p>
+<input id="email" type="email" placeholder="Seu e-mail" required>
+<button id="enviar">Enviar link de recuperação</button>
+<p id="mensagem-login"></p>
+<a class="voltar" href="index.html">Voltar ao ADM</a>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+document.getElementById("enviar").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const msg = document.getElementById("mensagem-login");
+  const botao = document.getElementById("enviar");
+
+  if (!email) {
+    msg.textContent = "Digite seu e-mail.";
+    return;
+  }
+
+  botao.disabled = true;
+  msg.textContent = "Enviando...";
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://luisfelipelipe6-hash.github.io/delicias-da-nanda/admin/redefinir-senha.html"
+  });
+
+  botao.disabled = false;
+  msg.textContent = error
+    ? "Erro ao enviar: " + error.message
+    : "Se o e-mail estiver cadastrado, você receberá o link de recuperação.";
+};
+</script>
+</body>
+</html>

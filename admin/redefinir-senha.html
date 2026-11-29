@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova senha | Delícias da Nanda</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header>
+<h1>Delícias da Nanda</h1>
+<p>Nova senha administrativa</p>
+</header>
+<main>
+<section>
+<h2>Cadastrar nova senha</h2>
+<p id="estado">Verificando link de recuperação...</p>
+
+<div id="formulario" hidden>
+<input id="senha" type="password" placeholder="Nova senha" minlength="8">
+<input id="confirmar" type="password" placeholder="Confirme a nova senha">
+<button id="salvar">Salvar nova senha</button>
+</div>
+
+<p id="mensagem-login"></p>
+<a class="voltar" href="index.html">Voltar ao ADM</a>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const estado = document.getElementById("estado");
+const formulario = document.getElementById("formulario");
+const msg = document.getElementById("mensagem-login");
+
+async function iniciar() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    estado.textContent = "Link inválido ou expirado. Solicite outro link de recuperação.";
+    return;
+  }
+
+  estado.textContent = "Digite sua nova senha.";
+  formulario.hidden = false;
+}
+
+document.getElementById("salvar").onclick = async () => {
+  const senha = document.getElementById("senha").value;
+  const confirmar = document.getElementById("confirmar").value;
+  const botao = document.getElementById("salvar");
+
+  if (senha.length < 8) {
+    msg.textContent = "A senha precisa ter pelo menos 8 caracteres.";
+    return;
+  }
+
+  if (senha !== confirmar) {
+    msg.textContent = "As senhas não são iguais.";
+    return;
+  }
+
+  botao.disabled = true;
+  msg.textContent = "Salvando nova senha...";
+
+  const { error } = await db.auth.updateUser({ password: senha });
+
+  botao.disabled = false;
+
+  if (error) {
+    msg.textContent = "Erro ao salvar: " + error.message;
+    return;
+  }
+
+  await db.auth.signOut();
+  formulario.hidden = true;
+  estado.textContent = "Senha alterada com sucesso!";
+  msg.textContent = "Agora você pode entrar no painel com sua nova senha.";
+};
+iniciar();
+</script>
+</body>
+</html>
