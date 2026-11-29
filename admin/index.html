@@ -4,15 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel Administrativo | Delícias da Nanda</title>
-<link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="admin.css">
 </head>
 <body>
+
 <header>
 <h1>Delícias da Nanda</h1>
 <p>Painel administrativo</p>
 </header>
 
 <main>
+
+<section id="login">
+<h2>Acesso administrativo</h2>
+<input id="email" type="email" placeholder="Seu e-mail">
+<input id="senha" type="password" placeholder="Sua senha">
+<button id="entrar">Entrar</button>
+<p id="mensagem-login"></p>
+</section>
+
+<div id="painel" hidden>
+
 <section class="formulario">
 <h2 id="titulo-form">Cadastrar prato</h2>
 <input id="nome" placeholder="Nome do prato">
@@ -28,9 +40,17 @@
 <div id="lista"></div>
 </section>
 
+<button id="sair">Sair do painel</button>
+
+</div>
+
 <a class="voltar" href="../index.html">Voltar ao site</a>
+
 </main>
 
-<script src="/admin/admin.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+
 </body>
 </html>
