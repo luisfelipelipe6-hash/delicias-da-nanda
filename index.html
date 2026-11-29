@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#35121f">
+<title>Delícias da Nanda | Olímpia - SP</title>
+<style>
+:root{--wine:#35121f;--gold:#c6a15b;--cream:#f7f0e5;--ink:#26191b;--muted:#76696a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Georgia,serif}
+a{text-decoration:none;color:inherit}
+.top{background:var(--wine);color:#f8efdf;padding:12px 5%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:13px Arial}
+header{background:#fffaf2;display:flex;align-items:center;justify-content:space-between;padding:20px 6%;gap:20px;flex-wrap:wrap;border-bottom:1px solid #e8ddca}
+.brand{font-size:27px;color:var(--wine);font-weight:bold}
+.brand small{display:block;font:10px Arial;color:var(--gold);letter-spacing:4px;text-transform:uppercase;margin-top:5px}
+nav{display:flex;gap:22px;font:13px Arial;text-transform:uppercase;color:var(--wine)}
+.hero{min-height:520px;background:linear-gradient(90deg,rgba(35,10,19,.88),rgba(35,10,19,.28)),url('https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1800&q=85') center/cover;display:flex;align-items:center;padding:70px 8%;color:white}
+.hero-copy{max-width:650px}
+.eyebrow,.kicker{font:11px Arial;letter-spacing:4px;text-transform:uppercase;color:#b28a49}
+.hero .eyebrow{color:#e3c17e}
+.hero h1{font-size:clamp(42px,7vw,78px);line-height:1;margin:18px 0}
+.hero p{font:17px/1.7 Arial;color:#f1e7dd;max-width:520px}
+.btn{display:inline-block;background:var(--gold);color:#26151a;padding:15px 24px;margin-top:18px;font:bold 12px Arial;letter-spacing:2px;text-transform:uppercase}
+section{padding:76px 7%}
+.intro{text-align:center;max-width:780px;margin:auto}
+.intro h2,.section-head h2{font-size:clamp(32px,4vw,48px);color:var(--wine);margin:14px 0}
+.intro p,.section-head p{font:15px/1.8 Arial;color:var(--muted)}
+.menu{background:#fffaf2}
+.section-head{text-align:center;margin:0 auto 38px;max-width:700px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.food-card{background:white;border:1px solid #e9dfd0;box-shadow:0 12px 30px #35121f12;overflow:hidden}
+.food-photo{height:190px;background-size:cover;background-position:center;display:flex;align-items:end;padding:15px;color:white;font:11px Arial;letter-spacing:2px;text-transform:uppercase}
+.food-card:nth-child(1) .food-photo{background-image:linear-gradient(0deg,#0006,transparent),url('https://d135llbe2j366l.cloudfront.net/compressed/batata-recheada-com-calabresa-e-mussarela-google.webp')}
+.food-card:nth-child(2) .food-photo{background-image:linear-gradient(0deg,#0006,transparent),url('https://static.itdg.com.br/images/1200-630/974c57ce66fa7a676d1566a80ea1c63f/isa-editorial-2025-06-11t164051.767.jpg')}
+.food-card:nth-child(3) .food-photo{background-image:linear-gradient(0deg,#0006,transparent),url('https://static.itdg.com.br/images/1200-630/a07115daabfd1f8ee862e0ec4b801435/caldo-de-mocoto.jpg')}
+.food-card:nth-child(4) .food-photo{background-image:linear-gradient(0deg,#0006,transparent),url('https://p2.trrsf.com/image/fget/cf/774/0/images.terra.com/2021/03/12/dobradinha.png')}
+.food-info{padding:20px}
+.food-info h3{color:var(--wine);font-size:22px;margin:0 0 8px}
+.food-info p{font:13px/1.6 Arial;color:var(--muted);min-height:42px}
+.price{font:12px Arial;color:#987039;letter-spacing:2px;text-transform:uppercase}
+.promo{background:var(--wine);color:white;text-align:center}
+.promo h2{font-size:clamp(32px,5vw,54px);margin:12px}
+.promo p{font:15px/1.7 Arial;color:#eadde0}
+.promo .btn{background:#f4e8d2}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:900px;margin:auto}
+.step{border:1px solid #ddcfb8;padding:28px;text-align:center;background:#fffaf2}
+.symbol{font-size:30px;color:var(--gold)}
+.step h3{color:var(--wine);font-size:24px}
+.step p,.contact p{font:14px/1.8 Arial;color:var(--muted)}
+.contact{background:#eee4d5}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:35px;max-width:1000px;margin:auto}
+.contact h2{font-size:38px;color:var(--wine)}
+footer{background:#241019;color:#e9ddcf;padding:30px 7%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;font:12px Arial}
+.whatsapp{position:fixed;right:20px;bottom:20px;background:#218c55;color:white;border-radius:40px;padding:15px 20px;font:bold 13px Arial;box-shadow:0 8px 24px #0003;z-index:3}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.hero{min-height:470px}}
+@media(max-width:560px){header{align-items:flex-start;flex-direction:column}nav{gap:13px;flex-wrap:wrap;font-size:11px}.cards,.steps,.contact-grid{grid-template-columns:1fr}.food-photo{height:210px}.top{font-size:11px}section{padding:58px 6%}.hero{padding:55px 7%}}
+</style>
+</head>
+<body>
+<div class="top"><span>OLÍMPIA · SÃO PAULO</span><span>Todos os dias · 15h às 00h</span></div>
+<header>
+<a class="brand" href="#">Delícias da Nanda<small>Sabor que acolhe</small></a>
+<nav><a href="#inicio">Início</a><a href="#cardapio">Cardápio</a><a href="#entrega">Como pedir</a><a href="#contato">Contato</a></nav>
+</header>
+<main>
+<section class="hero" id="inicio">
+<div class="hero-copy">
+<div class="eyebrow">Comida brasileira feita com carinho</div>
+<h1>Seu momento merece um sabor especial.</h1>
+<p>Batatas recheadas, caldos e pratos tradicionais preparados para deixar seu dia mais gostoso. Peça pelo WhatsApp e escolha receber em casa ou retirar.</p>
+<a class="btn" href="https://wa.me/5517991828320?text=Ola%2C%20vim%20pelo%20site%20Delicias%20da%20Nanda%20e%20quero%20fazer%20um%20pedido">Fazer meu pedido</a>
+</div>
+</section>
+<section><div class="intro"><div class="kicker">Bem-vindo à nossa casa</div><h2>Tradição e sabor em cada detalhe</h2><p>Uma seleção de delícias para aquecer, reunir e surpreender. Conheça nosso cardápio e faça seu pedido com praticidade.</p></div></section>
+<section class="menu" id="cardapio">
+<div class="section-head"><div class="kicker">Nosso cardápio</div><h2>Escolha sua delícia</h2><p>Consulte a disponibilidade e os preços pelo WhatsApp.</p></div>
+<div class="cards">
+<article class="food-card"><div class="food-photo">Especial da casa</div><div class="food-info"><h3>Batata recheada</h3><p>Uma opção cremosa e bem servida, com recheios a escolher.</p><div class="price">Preço a consultar</div></div></article>
+<article class="food-card"><div class="food-photo">Quentinho e saboroso</div><div class="food-info"><h3>Caldo verde</h3><p>Uma receita clássica para aproveitar colherada por colherada.</p><div class="price">Preço a consultar</div></div></article>
+<article class="food-card"><div class="food-photo">Receita tradicional</div><div class="food-info"><h3>Mocotó</h3><p>Um prato cheio de tradição e sabor brasileiro.</p><div class="price">Preço a consultar</div></div></article>
+<article class="food-card"><div class="food-photo">Sabor caseiro</div><div class="food-info"><h3>Dobradinha</h3><p>Uma delícia tradicional para quem aprecia comida de verdade.</p><div class="price">Preço a consultar</div></div></article>
+</div>
+</section>
+<section class="promo"><div class="kicker">Delícias da Nanda</div><h2>Seu próximo prato favorito está aqui.</h2><p>Chame no WhatsApp para consultar os pratos disponíveis hoje.</p><a class="btn" href="https://wa.me/5517991828320?text=Quais%20pratos%20estao%20disponiveis%20hoje">Consultar cardápio</a></section>
+<section id="entrega"><div class="section-head"><div class="kicker">Praticidade para você</div><h2>Peça do seu jeito</h2></div><div class="steps">
+<div class="step"><div class="symbol">⌂</div><h3>Delivery</h3><p>Faça seu pedido pelo WhatsApp e consulte a entrega em Olímpia.</p></div>
+<div class="step"><div class="symbol">✦</div><h3>Retirada</h3><p>Peça com antecedência e retire no nosso endereço.</p></div>
+</div></section>
+<section class="contact" id="contato"><div class="contact-grid">
+<div><div class="kicker">Fale com a gente</div><h2>Estamos esperando seu pedido.</h2><p><strong>WhatsApp</strong><br>(17) 99182-8320</p><p><strong>Funcionamento</strong><br>Todos os dias, das 15h às 00h</p></div>
+<div><h2>Onde estamos</h2><p>Rua do Ypê, 356<br>Cohab 2 · Olímpia – SP</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Rua%20do%20Ype%20356%20Cohab%202%20Olimpia%20SP">Ver localização</a></div>
+</div></section>
+</main>
+<footer><span>© Delícias da Nanda</span><span>Olímpia – SP · Todos os dias, 15h às 00h</span></footer>
+<a class="whatsapp" href="https://wa.me/5517991828320">WhatsApp · Pedir agora</a>
+<script src="script.js"></script>
+</body>
+</html>

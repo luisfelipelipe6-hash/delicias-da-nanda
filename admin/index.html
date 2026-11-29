@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Administrativo | Delícias da Nanda</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header>
+<h1>Delícias da Nanda</h1>
+<p>Painel administrativo</p>
+</header>
+
+<main>
+<section class="formulario">
+<h2 id="titulo-form">Cadastrar prato</h2>
+<input id="nome" placeholder="Nome do prato">
+<textarea id="descricao" placeholder="Descrição do prato"></textarea>
+<input id="preco" type="number" min="0" step="0.01" placeholder="Preço (R$)">
+<input id="imagem" placeholder="Endereço da imagem (URL)">
+<button id="salvar">Salvar prato</button>
+<button id="cancelar" hidden>Cancelar edição</button>
+</section>
+
+<section>
+<h2>Cardápio cadastrado</h2>
+<div id="lista"></div>
+</section>
+
+<a class="voltar" href="../index.html">Voltar ao site</a>
+</main>
+
+<script src="/admin/admin.js"></script>
+</body>
+</html>

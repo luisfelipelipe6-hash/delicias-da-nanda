@@ -1,0 +1,215 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #510013;
+  color: #fff0d8;
+  font-family: Georgia, serif;
+}
+
+header {
+  background: #2b0009;
+  padding: 22px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  border-bottom: 2px solid #d6a33d;
+}
+
+.logo {
+  color: #f5c65f;
+  font-size: 27px;
+  font-style: italic;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.logo small {
+  display: block;
+  font: 10px Arial;
+  letter-spacing: 3px;
+  margin-top: 7px;
+  color: #fff0d8;
+}
+
+nav {
+  display: flex;
+  gap: 22px;
+}
+
+nav a {
+  color: #fff0d8;
+  text-decoration: none;
+  font: 13px Arial;
+}
+
+nav a:hover { color: #f5c65f; }
+
+.hero {
+  min-height: 480px;
+  padding: 75px 8%;
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(90deg, #280008 10%, #510013dd 55%, #51001355),
+    radial-gradient(ellipse at 80% 50%, #a45b25, #35000b 65%);
+}
+
+.hero-text { max-width: 580px; }
+
+.hero-text span,
+.titulo span {
+  color: #f5c65f;
+  letter-spacing: 4px;
+  font: 12px Arial;
+}
+
+.hero h1 {
+  font-size: clamp(43px, 7vw, 75px);
+  color: #ffdc91;
+  margin: 20px 0;
+}
+
+.hero p {
+  font: 17px/1.7 Arial;
+  max-width: 450px;
+  margin-bottom: 25px;
+}
+
+.btn {
+  display: inline-block;
+  border: 0;
+  border-radius: 30px;
+  padding: 15px 25px;
+  background: linear-gradient(#ffe18c, #d99a25);
+  color: #35000b;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cardapio {
+  padding: 65px 6%;
+  background: #fff4df;
+  color: #3b0712;
+}
+
+.titulo { text-align: center; }
+
+.titulo h2 {
+  color: #650018;
+  font-size: 43px;
+  margin: 12px 0;
+}
+
+.titulo p {
+  font: 15px Arial;
+  color: #75646a;
+}
+
+.produtos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.produto {
+  background: white;
+  border: 1px solid #e3c98f;
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px #35000b15;
+}
+
+.foto {
+  height: 190px;
+  background: linear-gradient(135deg, #6b241c, #d5a34c);
+  display: grid;
+  place-items: center;
+  color: #fff4df;
+  text-align: center;
+  padding: 15px;
+  font: 13px Arial;
+}
+
+.produto h3 {
+  color: #650018;
+  padding: 18px 15px 8px;
+  font-size: 22px;
+}
+
+.produto p {
+  padding: 0 15px;
+  color: #75646a;
+  font: 13px/1.5 Arial;
+}
+
+.produto button {
+  margin: 15px;
+  padding: 11px 17px;
+  border: 0;
+  border-radius: 20px;
+  background: #650018;
+  color: white;
+  cursor: pointer;
+}
+
+.pedido {
+  text-align: center;
+  padding: 45px 10px 10px;
+}
+
+.pedido h2 { color: #650018; margin-bottom: 10px; }
+.pedido p { font: 14px Arial; margin-bottom: 18px; }
+
+.contato {
+  text-align: center;
+  padding: 55px 15px;
+  background: #35000b;
+  line-height: 2;
+}
+
+.contato h2 {
+  color: #f5c65f;
+  font-size: 35px;
+  margin-bottom: 15px;
+}
+
+footer {
+  background: #210006;
+  text-align: center;
+  padding: 22px;
+  font: 12px Arial;
+}
+
+.whatsapp {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  background: #159447;
+  color: white;
+  padding: 14px 20px;
+  border-radius: 30px;
+  text-decoration: none;
+  font: bold 13px Arial;
+}
+
+@media(max-width:800px) {
+  .produtos { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width:500px) {
+  header { justify-content: center; text-align: center; }
+  nav { width: 100%; justify-content: center; }
+  .produtos { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .foto { height: 140px; }
+  .produto h3 { font-size: 17px; }
+}

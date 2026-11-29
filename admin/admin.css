@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f7f0e5;color:#26191b;font-family:Arial,sans-serif}
+header{background:#35121f;color:#f7f0e5;text-align:center;padding:28px 15px;border-bottom:4px solid #c6a15b}
+header h1{margin:0;font-family:Georgia,serif;font-size:30px}
+header p{color:#c6a15b;margin:8px 0 0}
+main{max-width:850px;margin:30px auto;padding:0 16px}
+section{background:#fffaf2;padding:22px;margin-bottom:24px;border:1px solid #e2d2b9;border-radius:12px;box-shadow:0 5px 18px #35121f12}
+h2{color:#35121f;font-family:Georgia,serif}
+input,textarea{display:block;width:100%;padding:14px;margin:12px 0;border:1px solid #d5c3a8;border-radius:7px;background:white;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+button{padding:13px 18px;border:1px solid #c6a15b;border-radius:7px;background:#35121f;color:white;font-weight:bold;font-size:15px;cursor:pointer;margin:5px 5px 5px 0}
+button:hover{opacity:.88}
+#cancelar{background:#76696a}
+.prato{padding:16px 0;border-bottom:1px solid #e2d2b9}
+.prato:last-child{border-bottom:0}
+.prato h3{color:#35121f;margin:0 0 8px}
+.prato p{line-height:1.5}
+.prato img{width:100%;max-width:220px;height:140px;object-fit:cover;border-radius:8px}
+.preco{color:#987039;font-weight:bold}
+.voltar{display:block;text-align:center;color:#35121f;margin:28px 0;padding:15px;text-decoration:none;font-weight:bold}
+.vazio{color:#76696a}
+@media(max-width:500px){main{margin:18px auto}section{padding:17px}header h1{font-size:25px}}
