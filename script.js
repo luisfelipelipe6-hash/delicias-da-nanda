@@ -337,6 +337,7 @@ painel.querySelector(".cart-send").onclick = async () => {
 
   let janelaWhatsApp = null;
   let caminhoComprovante = "";
+  let falhaUploadComprovante = false;
 
   if (pagamento === "Pix") {
     const arquivoPix = painel.querySelector("#comprovante-pix").files[0];
@@ -367,22 +368,23 @@ painel.querySelector(".cart-send").onclick = async () => {
     const nomeSeguro = arquivoPix.name.replace(/[^a-zA-Z0-9._-]/g, "-");
     const caminho = Date.now() + "-" + nomeSeguro;
 
-    const { data, error } = await supabaseClient.storage
-      .from("comprovantes-pix")
-      .upload(caminho, arquivoPix, {
-        cacheControl: "3600",
-        upsert: false,
-        contentType: arquivoPix.type
-      });
+    try {
+      const { data, error } = await supabaseClient.storage
+        .from("comprovantes-pix")
+        .upload(caminho, arquivoPix, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: arquivoPix.type
+        });
 
-    if (error) {
-      console.error(error);
-      janelaWhatsApp.close();
-      alert("Não foi possível armazenar o comprovante. Tente novamente.");
-      return;
+      if (error) throw error;
+      caminhoComprovante = data.path;
+
+    } catch (erro) {
+      console.error("Erro ao enviar comprovante PIX:", erro);
+      falhaUploadComprovante = true;
+      alert("Não foi possível armazenar o comprovante. O pedido será enviado mesmo assim. Anexe o comprovante diretamente na conversa do WhatsApp.");
     }
-
-    caminhoComprovante = data.path;
   }
 
   let msg = "Olá! Meu pedido na Delícias da Nanda:\n\n";
@@ -424,6 +426,9 @@ painel.querySelector(".cart-send").onclick = async () => {
 
   if (caminhoComprovante) {
     msg += `\nComprovante PIX armazenado: ${caminhoComprovante}`;
+  }
+  if (falhaUploadComprovante) {
+    msg += "\nO comprovante PIX será enviado diretamente pelo WhatsApp.";
   }
 
   const urlWhatsApp =
