@@ -68,6 +68,6 @@ painel.querySelector(".cart-send").onclick=()=>{
  msg+=`\nRecebimento: ${tipo}`;
  if(tipo==="Delivery")msg+=`\nEndereço: ${endereco}`;
  msg+="\nPor favor, confirme os valores.";
- window.open("https://wa.me/5517991828320?text="+encodeURIComponent(msg),"_blank");
+ window.open("https://wa.me/5517992765498?text="+encodeURIComponent(msg),"_blank");
 };
 atualizar();
