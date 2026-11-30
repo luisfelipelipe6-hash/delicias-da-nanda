@@ -49,8 +49,32 @@ painel.innerHTML = `
 </select>
 <label>Endereço para entrega</label>
 <input id="endereco" placeholder="Seu endereço">
+<label>Forma de pagamento</label>
+<select id="pagamento">
+<option value="">Escolha como vai pagar</option>
+<option>Pix</option>
+<option>Cartão de crédito</option>
+<option>Cartão de débito</option>
+<option>Dinheiro</option>
+</select>
+<div id="pix-comprovante-area" hidden>
+<label for="comprovante-pix">Comprovante do PIX</label>
+<input id="comprovante-pix" type="file" accept="image/*,.pdf">
+<small>Envie uma foto ou PDF de até 5 MB.</small>
+</div>
 <button class="cart-send">Enviar pedido pelo WhatsApp</button>`;
 document.body.appendChild(painel);
+
+const campoPagamento = painel.querySelector("#pagamento");
+const areaComprovante = painel.querySelector("#pix-comprovante-area");
+
+campoPagamento.addEventListener("change", () => {
+  const ehPix = campoPagamento.value === "Pix";
+  areaComprovante.hidden = (ehPix === false);
+  if (ehPix === false) {
+    painel.querySelector("#comprovante-pix").value = "";
+  }
+});
 
 function escapar(valor) {
   return String(valor ?? "").replace(/[&<>"']/g, letra => ({
@@ -262,7 +286,7 @@ painel.querySelector("#itens").onclick = e => {
   atualizar();
 };
 
-painel.querySelector(".cart-send").onclick = () => {
+painel.querySelector(".cart-send").onclick = async () => {
   const lista = Object.values(carrinho);
 
   if (!lista.length) {
@@ -272,10 +296,66 @@ painel.querySelector(".cart-send").onclick = () => {
 
   const tipo = painel.querySelector("#tipo").value;
   const endereco = painel.querySelector("#endereco").value.trim();
+  const pagamento = painel.querySelector("#pagamento").value;
+
+  if (!pagamento) {
+    alert("Escolha uma forma de pagamento.");
+    return;
+  }
 
   if (tipo === "Delivery" && !endereco) {
     alert("Informe o endereço.");
     return;
+  }
+
+  let janelaWhatsApp = null;
+  let caminhoComprovante = "";
+
+  if (pagamento === "Pix") {
+    const arquivoPix = painel.querySelector("#comprovante-pix").files[0];
+
+    if (arquivoPix === undefined) {
+      alert("Anexe o comprovante do PIX.");
+      return;
+    }
+
+    if (arquivoPix.size > 5 * 1024 * 1024) {
+      alert("O comprovante deve ter no máximo 5 MB.");
+      return;
+    }
+
+    if (arquivoPix.type.startsWith("image/") === false &&
+        arquivoPix.type !== "application/pdf") {
+      alert("Envie uma imagem ou um arquivo PDF.");
+      return;
+    }
+
+    janelaWhatsApp = window.open("about:blank", "_blank");
+
+    if (janelaWhatsApp === null) {
+      alert("Permita a abertura de novas janelas para enviar o pedido.");
+      return;
+    }
+
+    const nomeSeguro = arquivoPix.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const caminho = Date.now() + "-" + nomeSeguro;
+
+    const { data, error } = await supabaseClient.storage
+      .from("comprovantes-pix")
+      .upload(caminho, arquivoPix, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: arquivoPix.type
+      });
+
+    if (error) {
+      console.error(error);
+      janelaWhatsApp.close();
+      alert("Não foi possível armazenar o comprovante. Tente novamente.");
+      return;
+    }
+
+    caminhoComprovante = data.path;
   }
 
   let msg = "Olá! Meu pedido na Delícias da Nanda:\n\n";
@@ -307,6 +387,7 @@ painel.querySelector(".cart-send").onclick = () => {
     : `\nTOTAL PARCIAL: ${formatarMoeda(total + taxaEntrega)} (há preços a consultar)`;
 
   msg += `\n\nRecebimento: ${tipo}`;
+  msg += `\nForma de pagamento: ${pagamento}`;
 
   if (tipo === "Delivery") {
     msg += `\nEndereço: ${endereco}`;
@@ -314,10 +395,18 @@ painel.querySelector(".cart-send").onclick = () => {
 
   msg += "\n\nPor favor, confirme meu pedido.";
 
-  window.open(
-    "https://wa.me/5517992765498?text=" + encodeURIComponent(msg),
-    "_blank"
-  );
+  if (caminhoComprovante) {
+    msg += `\nComprovante PIX armazenado: ${caminhoComprovante}`;
+  }
+
+  const urlWhatsApp =
+    "https://wa.me/5517992765498?text=" + encodeURIComponent(msg);
+
+  if (janelaWhatsApp !== null) {
+    janelaWhatsApp.location.href = urlWhatsApp;
+  } else {
+    window.open(urlWhatsApp, "_blank");
+  }
 };
 
 painel.querySelector("#tipo").addEventListener("change", atualizar);
