@@ -1,16 +1,16 @@
 {
-  "id": "./",
-  "name": "Delícias da Nanda ADM",
+  "id": "/admin/adm-app",
+  "name": "Delícias da Nanda - Administrativo",
   "short_name": "Nanda ADM",
   "description": "Aplicativo administrativo da Delícias da Nanda",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/admin/index.html?app=adm",
+  "scope": "/admin/",
   "display": "standalone",
   "background_color": "#fffaf2",
   "theme_color": "#35121f",
   "icons": [
     {
-      "src": "./admin-icon.svg",
+      "src": "/admin/admin-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
