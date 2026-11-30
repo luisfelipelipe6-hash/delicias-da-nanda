@@ -221,3 +221,15 @@ button:hover {
     padding: 13px 16px;
   }
 }
+
+
+#instalar-adm {
+  margin: 10px auto;
+  padding: 12px 18px;
+  border: 1px solid #c6a15b;
+  border-radius: 8px;
+  background: #35121f;
+  color: #fffaf2;
+  font-weight: bold;
+  cursor: pointer;
+}
