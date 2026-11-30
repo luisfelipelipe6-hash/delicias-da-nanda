@@ -81,7 +81,7 @@ function atualizar() {
             <div>
               <strong>${escapar(item.nome)}</strong><br>
               <small>${precoUnitario} × ${item.quantidade}</small><br>
-              <strong>${subtotal}</strong>
+              <strong>Subtotal: ${subtotal}</strong>
             </div>
             <div>
               <button data-op="menos" data-id="${item.id}">−</button>
@@ -97,12 +97,16 @@ function atualizar() {
     0
   );
 
-  painel.querySelector("#total").textContent =
+  const taxaEntrega = painel.querySelector("#tipo").value === "Delivery" ? 5 : 0;
+  const totalFinal = total + taxaEntrega;
+  const resumo = todosTemPreco
+    ? `Pratos: ${formatarMoeda(total)}`
+    : `Subtotal parcial dos pratos: ${formatarMoeda(total)}`;
+
+  painel.querySelector("#total").innerHTML =
     lista.length === 0
       ? "Total: R$ 0,00"
-      : todosTemPreco
-        ? `Total: ${formatarMoeda(total)}`
-        : `Total parcial: ${formatarMoeda(total)} (há preços a consultar)`;
+      : `${resumo}<br>Entrega: ${formatarMoeda(taxaEntrega)}<br><strong>Total: ${formatarMoeda(totalFinal)}${todosTemPreco ? "" : " (parcial)"}</strong>`;
 }
 
 function adicionarAoCarrinho(prato) {
@@ -251,9 +255,13 @@ painel.querySelector(".cart-send").onclick = () => {
     0
   );
 
+  msg += `\n\nSubtotal dos pratos: ${formatarMoeda(total)}`;
+
+  const taxaEntrega = tipo === "Delivery" ? 5 : 0;
+  msg += `\nTaxa de entrega: ${formatarMoeda(taxaEntrega)}`;
   msg += todosTemPreco
-    ? `\nTOTAL: ${formatarMoeda(total)}`
-    : `\nTOTAL PARCIAL: ${formatarMoeda(total)} (há preços a consultar)`;
+    ? `\nTOTAL: ${formatarMoeda(total + taxaEntrega)}`
+    : `\nTOTAL PARCIAL: ${formatarMoeda(total + taxaEntrega)} (há preços a consultar)`;
 
   msg += `\n\nRecebimento: ${tipo}`;
 
@@ -269,5 +277,6 @@ painel.querySelector(".cart-send").onclick = () => {
   );
 };
 
+painel.querySelector("#tipo").addEventListener("change", atualizar);
 atualizar();
 carregarCardapio();
