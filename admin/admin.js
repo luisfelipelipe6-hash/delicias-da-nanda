@@ -5,6 +5,7 @@ const supabaseClient = window.supabase.createClient(
 
 let pratos = [];
 let editando = null;
+let imagemAtual = "";
 
 const campo = id => document.getElementById(id);
 const lista = campo("lista");
@@ -90,7 +91,12 @@ function limpar() {
   campo("preco").value = "";
   campo("imagem").value = "";
 
+  campo("preview-imagem").src = "";
+  campo("preview-imagem").hidden = true;
+
+  imagemAtual = "";
   editando = null;
+
   campo("titulo-form").textContent = "Cadastrar prato";
   campo("salvar").textContent = "Salvar prato";
   campo("cancelar").hidden = true;
@@ -101,10 +107,16 @@ function editar(id) {
   if (!prato) return;
 
   editando = id;
+  imagemAtual = prato.imagem || "";
+
   campo("nome").value = prato.nome;
   campo("descricao").value = prato.descricao || "";
   campo("preco").value = prato.preco ?? "";
-  campo("imagem").value = prato.imagem || "";
+  campo("imagem").value = "";
+
+  const preview = campo("preview-imagem");
+  preview.src = imagemAtual;
+  preview.hidden = !imagemAtual;
 
   campo("titulo-form").textContent = "Editar prato";
   campo("salvar").textContent = "Salvar alterações";
@@ -113,11 +125,53 @@ function editar(id) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+campo("imagem").addEventListener("change", () => {
+  const arquivo = campo("imagem").files[0];
+  const preview = campo("preview-imagem");
+
+  if (!arquivo) return;
+
+  if (!arquivo.type.startsWith("image/")) {
+    alert("Escolha um arquivo de imagem.");
+    campo("imagem").value = "";
+    return;
+  }
+
+  if (arquivo.size > 5 * 1024 * 1024) {
+    alert("A imagem deve ter no máximo 5 MB.");
+    campo("imagem").value = "";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(arquivo);
+  preview.hidden = false;
+});
+
+async function enviarImagem(arquivo) {
+  const nomeSeguro = arquivo.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+  const caminho = Date.now() + "-" + nomeSeguro;
+
+  const { data, error } = await supabaseClient.storage
+    .from("imagens-pratos")
+    .upload(caminho, arquivo, {
+      cacheControl: "3600",
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  const { data: publica } = supabaseClient.storage
+    .from("imagens-pratos")
+    .getPublicUrl(data.path);
+
+  return publica.publicUrl;
+}
+
 async function salvarPrato() {
   const nome = campo("nome").value.trim();
   const descricao = campo("descricao").value.trim();
   const precoTexto = campo("preco").value;
-  const imagem = campo("imagem").value.trim();
+  const arquivo = campo("imagem").files[0];
 
   if (!nome) {
     alert("Informe o nome do prato.");
@@ -130,46 +184,66 @@ async function salvarPrato() {
     return;
   }
 
-  if (imagem && !/^https?:\/\//i.test(imagem)) {
-    alert("A imagem precisa começar com https:// ou http://");
+  if (arquivo && !arquivo.type.startsWith("image/")) {
+    alert("Escolha um arquivo de imagem válido.");
     return;
   }
 
-  const dados = {
-    nome,
-    descricao,
-    preco: precoTexto === "" ? null : Number(precoTexto),
-    imagem,
-    ativo: true
-  };
+  if (arquivo && arquivo.size > 5 * 1024 * 1024) {
+    alert("A imagem deve ter no máximo 5 MB.");
+    return;
+  }
 
   campo("salvar").disabled = true;
 
-  let resultado;
+  try {
+    let imagem = imagemAtual;
 
-  if (editando !== null) {
-    delete dados.ativo;
+    if (arquivo) {
+      campo("salvar").textContent = "Enviando foto...";
+      imagem = await enviarImagem(arquivo);
+    }
 
-    resultado = await supabaseClient
-      .from("pratos")
-      .update(dados)
-      .eq("id", editando);
-  } else {
-    resultado = await supabaseClient
-      .from("pratos")
-      .insert(dados);
+    campo("salvar").textContent = "Salvando...";
+
+    const dados = {
+      nome,
+      descricao,
+      preco: precoTexto === "" ? null : Number(precoTexto),
+      imagem,
+      ativo: true
+    };
+
+    let resultado;
+
+    if (editando !== null) {
+      delete dados.ativo;
+
+      resultado = await supabaseClient
+        .from("pratos")
+        .update(dados)
+        .eq("id", editando);
+    } else {
+      resultado = await supabaseClient
+        .from("pratos")
+        .insert(dados);
+    }
+
+    if (resultado.error) {
+      throw resultado.error;
+    }
+
+    limpar();
+    await carregarPratos();
+    alert("Cardápio salvo com sucesso!");
+
+  } catch (error) {
+    alert("Erro ao salvar: " + error.message);
+  } finally {
+    campo("salvar").disabled = false;
+    campo("salvar").textContent =
+      editando !== null ? "Salvar alterações" : "Salvar prato";
   }
-
-  campo("salvar").disabled = false;
-
-  if (resultado.error) {
-    alert("Erro ao salvar: " + resultado.error.message);
-    return;
-  }
-
-  limpar();
-  await carregarPratos();
-  alert("Cardápio salvo com sucesso!");
 }
 
 async function alterarStatus(prato) {
