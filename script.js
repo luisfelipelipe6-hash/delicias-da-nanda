@@ -57,6 +57,12 @@ painel.innerHTML = `
 <option>Cartão de débito</option>
 <option>Dinheiro</option>
 </select>
+<div id="pix-dados" hidden>
+  <p><strong>Chave PIX:</strong> 17997753877</p>
+  <p><strong>Favorecida:</strong> Fernanda Eugenio dos Santos</p>
+  <button type="button" id="copiar-chave-pix">Copiar chave PIX</button>
+  <small id="pix-copia-status"></small>
+</div>
 <div id="pix-comprovante-area" hidden>
 <label for="comprovante-pix">Comprovante do PIX</label>
 <input id="comprovante-pix" type="file" accept="image/*,.pdf">
@@ -67,12 +73,33 @@ document.body.appendChild(painel);
 
 const campoPagamento = painel.querySelector("#pagamento");
 const areaComprovante = painel.querySelector("#pix-comprovante-area");
+const areaDadosPix = painel.querySelector("#pix-dados");
 
 campoPagamento.addEventListener("change", () => {
   const ehPix = campoPagamento.value === "Pix";
+  areaDadosPix.hidden = (ehPix === false);
   areaComprovante.hidden = (ehPix === false);
   if (ehPix === false) {
     painel.querySelector("#comprovante-pix").value = "";
+  }
+});
+
+
+painel.querySelector("#copiar-chave-pix").addEventListener("click", async () => {
+  const chave = "17997753877";
+  const status = painel.querySelector("#pix-copia-status");
+
+  try {
+    await navigator.clipboard.writeText(chave);
+    status.textContent = "Chave PIX copiada!";
+  } catch (erro) {
+    const campo = document.createElement("textarea");
+    campo.value = chave;
+    document.body.appendChild(campo);
+    campo.select();
+    const copiou = document.execCommand("copy");
+    campo.remove();
+    status.textContent = copiou ? "Chave PIX copiada!" : "Copie a chave: " + chave;
   }
 });
 
