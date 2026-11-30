@@ -23,6 +23,10 @@ css.textContent = `
 .cart-send{width:100%;padding:15px;margin-top:18px;background:#218c55;color:white;border:0;font-weight:bold}
 .cart-total{font-size:20px;font-weight:bold;text-align:right;margin-top:18px;padding-top:12px;border-top:2px solid #c6a15b}
 .prato-foto{width:100%;height:190px;object-fit:cover;display:block}
+.food-card{position:relative}
+.promo-badge{position:absolute;top:10px;left:10px;background:#d62828;color:white;padding:9px 13px;border-radius:6px;font-weight:bold;z-index:2;box-shadow:0 2px 8px #0004}
+.price-promo{color:#d62828;font-size:1.35em;font-weight:800}
+.price-old{color:#777;text-decoration:line-through;font-size:.9em;margin-right:8px}
 `;
 document.head.appendChild(css);
 
@@ -111,9 +115,21 @@ function atualizar() {
 
 function adicionarAoCarrinho(prato) {
   const id = String(prato.id);
-  const preco = prato.preco === null || prato.preco === ""
+  const precoNormal = prato.preco === null || prato.preco === ""
     ? null
     : Number(prato.preco);
+
+  const precoPromo = prato.preco_promocional === null || prato.preco_promocional === ""
+    ? null
+    : Number(prato.preco_promocional);
+
+  const promocaoValida = prato.promocao_ativa === true &&
+    Number.isFinite(precoNormal) &&
+    Number.isFinite(precoPromo) &&
+    precoPromo > 0 &&
+    precoPromo < precoNormal;
+
+  const preco = promocaoValida ? precoPromo : precoNormal;
 
   if (!carrinho[id]) {
     carrinho[id] = {
@@ -135,7 +151,7 @@ async function carregarCardapio() {
   try {
     const { data, error } = await supabaseClient
       .from("pratos")
-      .select("id,nome,descricao,preco,imagem,ativo")
+      .select("id,nome,descricao,preco,preco_promocional,promocao_ativa,imagem,ativo")
       .eq("ativo", true)
       .order("id", { ascending: true });
 
@@ -155,6 +171,20 @@ async function carregarCardapio() {
       const info = document.createElement("div");
       info.className = "food-info";
 
+      const precoNormal = prato.preco === null || prato.preco === ""
+        ? null
+        : Number(prato.preco);
+
+      const precoPromo = prato.preco_promocional === null || prato.preco_promocional === ""
+        ? null
+        : Number(prato.preco_promocional);
+
+      const promocaoValida = prato.promocao_ativa === true &&
+        Number.isFinite(precoNormal) &&
+        Number.isFinite(precoPromo) &&
+        precoPromo > 0 &&
+        precoPromo < precoNormal;
+
       if (prato.imagem) {
         const foto = document.createElement("img");
         foto.className = "prato-foto";
@@ -162,6 +192,13 @@ async function carregarCardapio() {
         foto.alt = prato.nome || "Prato";
         foto.loading = "lazy";
         card.appendChild(foto);
+      }
+
+      if (promocaoValida) {
+        const faixa = document.createElement("div");
+        faixa.className = "promo-badge";
+        faixa.textContent = "🔥 PROMOÇÃO";
+        card.appendChild(faixa);
       }
 
       const nome = document.createElement("h3");
@@ -172,10 +209,16 @@ async function carregarCardapio() {
 
       const preco = document.createElement("div");
       preco.className = "price";
-      preco.textContent =
-        prato.preco !== null && prato.preco !== ""
-          ? formatarMoeda(prato.preco)
-          : "Preço a consultar";
+      if (promocaoValida) {
+        preco.innerHTML =
+          `<span class="price-old">${formatarMoeda(precoNormal)}</span>` +
+          `<span class="price-promo">${formatarMoeda(precoPromo)}</span>`;
+      } else {
+        preco.textContent =
+          prato.preco !== null && prato.preco !== ""
+            ? formatarMoeda(prato.preco)
+            : "Preço a consultar";
+      }
 
       const botao = document.createElement("button");
       botao.className = "add-cart";

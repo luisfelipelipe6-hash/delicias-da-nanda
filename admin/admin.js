@@ -44,12 +44,27 @@ function mostrar() {
     const item = document.createElement("article");
     item.className = "prato";
 
-    const preco = prato.preco !== null && prato.preco !== ""
-      ? Number(prato.preco).toLocaleString("pt-BR", {
-          style: "currency",
-          currency: "BRL"
-        })
-      : "Preço a consultar";
+    const precoNormal = prato.preco !== null && prato.preco !== ""
+      ? Number(prato.preco)
+      : null;
+
+    const precoPromo = prato.preco_promocional !== null && prato.preco_promocional !== ""
+      ? Number(prato.preco_promocional)
+      : null;
+
+    const promocaoValida = prato.promocao_ativa &&
+      precoNormal !== null &&
+      Number.isFinite(precoPromo) &&
+      precoPromo > 0 &&
+      precoPromo < precoNormal;
+
+    const preco = promocaoValida
+      ? `<del>${precoNormal.toLocaleString("pt-BR", {style:"currency",currency:"BRL"})}</del>
+         <strong style="color:#d62828">${precoPromo.toLocaleString("pt-BR", {style:"currency",currency:"BRL"})}</strong>
+         <span style="color:#d62828">🔥 PROMOÇÃO</span>`
+      : precoNormal !== null
+        ? precoNormal.toLocaleString("pt-BR", {style:"currency",currency:"BRL"})
+        : "Preço a consultar";
 
     item.innerHTML = `
       ${prato.imagem ? `<img src="${escapar(prato.imagem)}" alt="${escapar(prato.nome)}">` : ""}
@@ -89,6 +104,8 @@ function limpar() {
   campo("nome").value = "";
   campo("descricao").value = "";
   campo("preco").value = "";
+  campo("preco_promocional").value = "";
+  campo("promocao_ativa").checked = false;
   campo("imagem").value = "";
 
   campo("preview-imagem").src = "";
@@ -112,6 +129,8 @@ function editar(id) {
   campo("nome").value = prato.nome;
   campo("descricao").value = prato.descricao || "";
   campo("preco").value = prato.preco ?? "";
+  campo("preco_promocional").value = prato.preco_promocional ?? "";
+  campo("promocao_ativa").checked = prato.promocao_ativa === true;
   campo("imagem").value = "";
 
   const preview = campo("preview-imagem");
@@ -171,6 +190,8 @@ async function salvarPrato() {
   const nome = campo("nome").value.trim();
   const descricao = campo("descricao").value.trim();
   const precoTexto = campo("preco").value;
+  const precoPromoTexto = campo("preco_promocional").value;
+  const promocaoAtiva = campo("promocao_ativa").checked;
   const arquivo = campo("imagem").files[0];
 
   if (!nome) {
@@ -181,6 +202,20 @@ async function salvarPrato() {
   if (precoTexto !== "" &&
       (!Number.isFinite(Number(precoTexto)) || Number(precoTexto) < 0)) {
     alert("Informe um preço válido.");
+    return;
+  }
+
+  if (precoPromoTexto !== "" &&
+      (!Number.isFinite(Number(precoPromoTexto)) || Number(precoPromoTexto) <= 0)) {
+    alert("Informe um preço promocional válido.");
+    return;
+  }
+
+  if (promocaoAtiva &&
+      (precoTexto === "" ||
+       precoPromoTexto === "" ||
+       Number(precoPromoTexto) >= Number(precoTexto))) {
+    alert("Para ativar a promoção, informe um preço promocional menor que o preço normal.");
     return;
   }
 
@@ -210,6 +245,8 @@ async function salvarPrato() {
       nome,
       descricao,
       preco: precoTexto === "" ? null : Number(precoTexto),
+      preco_promocional: precoPromoTexto === "" ? null : Number(precoPromoTexto),
+      promocao_ativa: promocaoAtiva,
       imagem,
       ativo: true
     };
