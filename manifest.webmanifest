@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Delícias da Nanda",
+  "short_name": "Delícias",
+  "description": "Cardápio e pedidos da Delícias da Nanda",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf2",
+  "theme_color": "#35121f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

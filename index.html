@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#35121f">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Delícias da Nanda">
 <title>Delícias da Nanda | Olímpia - SP</title>
 <style>
 :root{--wine:#35121f;--gold:#c6a15b;--cream:#f7f0e5;--ink:#26191b;--muted:#76696a}
@@ -56,6 +60,67 @@ footer{background:#241019;color:#e9ddcf;padding:30px 7%;display:flex;justify-con
 .whatsapp{position:fixed;right:20px;bottom:20px;background:#218c55;color:white;border-radius:40px;padding:15px 20px;font:bold 13px Arial;box-shadow:0 8px 24px #0003;z-index:3}
 @media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.hero{min-height:470px}}
 @media(max-width:560px){header{align-items:flex-start;flex-direction:column}nav{gap:13px;flex-wrap:wrap;font-size:11px}.cards,.steps,.contact-grid{grid-template-columns:1fr}.food-photo{height:210px}.top{font-size:11px}section{padding:58px 6%}.hero{padding:55px 7%}}
+
+/* Janela de instalação do aplicativo */
+.install-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:rgba(20,8,13,.78);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.install-overlay.show { display:flex; }
+.install-box {
+  width:100%;
+  max-width:380px;
+  background:#fffaf2;
+  border:2px solid #c6a15b;
+  border-radius:18px;
+  padding:30px 24px;
+  text-align:center;
+  box-shadow:0 20px 60px #0006;
+}
+.install-logo {
+  width:76px;
+  height:76px;
+  margin:0 auto 15px;
+}
+.install-box h2 {
+  color:#35121f;
+  font-size:27px;
+  margin:8px 0;
+}
+.install-box p {
+  color:#76696a;
+  font:14px/1.6 Arial;
+}
+.install-action {
+  display:block;
+  width:100%;
+  padding:15px;
+  margin-top:14px;
+  border:0;
+  border-radius:8px;
+  background:#35121f;
+  color:#fffaf2;
+  font:bold 14px Arial;
+  cursor:pointer;
+}
+.install-later {
+  display:block;
+  width:100%;
+  padding:13px;
+  margin-top:8px;
+  border:0;
+  background:transparent;
+  color:#76696a;
+  font:14px Arial;
+  cursor:pointer;
+}
+
 </style>
 </head>
 <body>
@@ -96,8 +161,20 @@ footer{background:#241019;color:#e9ddcf;padding:30px 7%;display:flex;justify-con
 </main>
 <footer><span>© Delícias da Nanda</span><span>Olímpia – SP · Todos os dias, 15h às 00h</span></footer>
 <a class="whatsapp" href="https://wa.me/5517992765498">WhatsApp · Pedir agora</a>
+
+<div class="install-overlay" id="install-overlay">
+  <div class="install-box">
+    <img class="install-logo" src="./icon.svg" alt="Delícias da Nanda">
+    <h2>Delícias da Nanda</h2>
+    <p>Tenha nossas delícias sempre pertinho de você! Instale nosso aplicativo e faça seus pedidos com praticidade.</p>
+    <button class="install-action" id="install-action">📲 INSTALAR APLICATIVO</button>
+    <button class="install-later" id="install-later">Continuar pelo site</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="admin/config.js"></script>
 <script src="script.js?v=2"></script>
+<script src="./pwa.js"></script>
 </body>
 </html>
