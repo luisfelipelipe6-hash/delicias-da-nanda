@@ -57,8 +57,19 @@ painel.innerHTML = `
 <option>Cartão de débito</option>
 <option>Dinheiro</option>
 </select>
+<div id="dinheiro-troco" hidden>
+  <label>Precisa de troco?</label>
+  <select id="precisa-troco">
+    <option value="Não">Não</option>
+    <option value="Sim">Sim</option>
+  </select>
+  <div id="valor-troco" hidden>
+    <label>Troco para quanto?</label>
+    <input id="troco-para" type="number" min="0" step="0.01" placeholder="Ex.: 50,00">
+  </div>
+</div>
 <div id="pix-dados" hidden>
-  <p><strong>Chave PIX:</strong> 17997753877</p>
+  <p><strong>Chave PIX:</strong> 17997785147</p>
   <p><strong>Favorecida:</strong> Fernanda Eugenio dos Santos</p>
   <button type="button" id="copiar-chave-pix">Copiar chave PIX</button>
   <small id="pix-copia-status"></small>
@@ -68,15 +79,24 @@ document.body.appendChild(painel);
 
 const campoPagamento = painel.querySelector("#pagamento");
 const areaDadosPix = painel.querySelector("#pix-dados");
+const areaDinheiro = painel.querySelector("#dinheiro-troco");
+const precisaTroco = painel.querySelector("#precisa-troco");
+const areaValorTroco = painel.querySelector("#valor-troco");
 
 campoPagamento.addEventListener("change", () => {
   const ehPix = campoPagamento.value === "Pix";
-  areaDadosPix.hidden = (ehPix === false);
+  const ehDinheiro = campoPagamento.value === "Dinheiro";
+  areaDadosPix.hidden = !ehPix;
+  areaDinheiro.hidden = !ehDinheiro;
+});
+
+precisaTroco.addEventListener("change", () => {
+  areaValorTroco.hidden = precisaTroco.value !== "Sim";
 });
 
 
 painel.querySelector("#copiar-chave-pix").addEventListener("click", async () => {
-  const chave = "17997753877";
+  const chave = "17997785147";
   const status = painel.querySelector("#pix-copia-status");
 
   try {
@@ -326,18 +346,21 @@ painel.querySelector(".cart-send").onclick = async () => {
   }
 
 
-  let msg = "Olá! Meu pedido na Delícias da Nanda:\n\n";
+  let msg = "*🍽️ DELÍCIAS DA NANDA*\n";
+  msg += "_Sabor, carinho e qualidade em cada pedido!_\n\n";
+  msg += "━━━━━━━━━━━━━━━━━━\n\n";
+  msg += "📋 *RESUMO DO SEU PEDIDO*\n\n";
 
   lista.forEach(item => {
-    msg += `- ${item.nome}: ${item.quantidade} unidade(s)`;
+    msg += `• *${item.nome}*\n`;
+    msg += `  Quantidade: ${item.quantidade} unidade(s)\n`;
 
     if (item.preco !== null) {
-      msg += ` × ${formatarMoeda(item.preco)} = ${formatarMoeda(item.preco * item.quantidade)}`;
+      msg += `  Valor unitário: ${formatarMoeda(item.preco)}\n`;
+      msg += `  Total: ${formatarMoeda(item.preco * item.quantidade)}\n\n`;
     } else {
-      msg += " (preço a consultar)";
+      msg += "  (preço a consultar)\n\n";
     }
-
-    msg += "\n";
   });
 
   const todosTemPreco = lista.every(item => item.preco !== null);
@@ -346,23 +369,60 @@ painel.querySelector(".cart-send").onclick = async () => {
     0
   );
 
-  msg += `\n\nSubtotal dos pratos: ${formatarMoeda(total)}`;
-
   const taxaEntrega = tipo === "Delivery" ? 5 : 0;
-  msg += `\nTaxa de entrega: ${formatarMoeda(taxaEntrega)}`;
+  const valorTotal = total + taxaEntrega;
+
+  msg += "━━━━━━━━━━━━━━━━━━\n\n";
+  msg += "💰 *RESUMO FINANCEIRO*\n\n";
+  msg += `Subtotal: ${formatarMoeda(total)}\n`;
+  msg += `Taxa de entrega: ${formatarMoeda(taxaEntrega)}\n\n`;
+
   msg += todosTemPreco
-    ? `\nTOTAL: ${formatarMoeda(total + taxaEntrega)}`
-    : `\nTOTAL PARCIAL: ${formatarMoeda(total + taxaEntrega)} (há preços a consultar)`;
+    ? `*TOTAL DO PEDIDO: ${formatarMoeda(valorTotal)}*\n\n`
+    : `*TOTAL PARCIAL: ${formatarMoeda(valorTotal)}* (há preços a consultar)\n\n`;
 
-  msg += `\n\nRecebimento: ${tipo}`;
-  msg += `\nForma de pagamento: ${pagamento}`;
+  msg += "━━━━━━━━━━━━━━━━━━\n\n";
+  msg += "💳 *INFORMAÇÕES DE PAGAMENTO*\n\n";
+  msg += `Modalidade: ${tipo}\n`;
+  msg += `Pagamento: ${pagamento}\n`;
 
-  if (tipo === "Delivery") {
-    msg += `\nEndereço: ${endereco}`;
+  if (pagamento === "Dinheiro" && precisaTroco.value === "Sim") {
+    const valorTroco = Number(painel.querySelector("#troco-para").value);
+
+    if (!valorTroco || valorTroco <= 0) {
+      alert("Informe para quanto precisa de troco.");
+      return;
+    }
+
+    if (todosTemPreco && valorTroco < valorTotal) {
+      alert("O valor informado para troco precisa ser igual ou maior que o total do pedido.");
+      return;
+    }
+
+    msg += `Valor recebido: ${formatarMoeda(valorTroco)}\n`;
+
+    if (todosTemPreco) {
+      const troco = Math.round((valorTroco - valorTotal) * 100) / 100;
+      msg += `*Troco: ${formatarMoeda(troco)}*\n`;
+    } else {
+      msg += "Troco: será calculado após a confirmação dos preços.\n";
+    }
+  } else if (pagamento === "Dinheiro") {
+    msg += "Troco: Não precisa.\n";
   }
 
-  msg += "\n\nPor favor, confirme meu pedido.";
+  msg += "\n━━━━━━━━━━━━━━━━━━\n\n";
 
+  if (tipo === "Delivery") {
+    msg += "📍 *ENDEREÇO DE ENTREGA*\n\n";
+    msg += `${endereco}\n\n`;
+    msg += "━━━━━━━━━━━━━━━━━━\n\n";
+  }
+
+  msg += "❤️ *MUITO OBRIGADO PELA PREFERÊNCIA!*\n\n";
+  msg += "Seu pedido é muito especial para nós. Agradecemos por escolher a Delícias da Nanda!\n\n";
+  msg += "Será um prazer atender você novamente. 🥰\n\n";
+  msg += "_Delícias da Nanda — Feito com carinho para você!_";
 
   const urlWhatsApp =
     "https://wa.me/5517992765498?text=" + encodeURIComponent(msg);
