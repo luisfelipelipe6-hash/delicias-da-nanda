@@ -46,7 +46,7 @@ window.addEventListener("load", () => {
 
   const jaInstalado = window.matchMedia("(display-mode: standalone)").matches;
 
-  if (!jaViu && !jaInstalado) {
+  if (!jaInstalado) {
     setTimeout(() => janela?.classList.add("show"), 900);
   }
 });
