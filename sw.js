@@ -1,4 +1,4 @@
-const CACHE_NAME = "delicias-nanda-v1";
+const CACHE_NAME = "delicias-nanda-v2";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
