@@ -125,6 +125,10 @@ if ("serviceWorker" in navigator) {
 
       await registroSW.update();
 
+      if (registroSW.waiting && navigator.serviceWorker.controller) {
+        mostrarAvisoAtualizacao();
+      }
+
     } catch (erro) {
       console.error("Erro ao verificar atualização:", erro);
     }
