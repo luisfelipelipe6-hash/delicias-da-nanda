@@ -14,8 +14,8 @@ const formatarMoeda = valor =>
 const css = document.createElement("style");
 css.textContent = `
 .add-cart{width:100%;padding:13px;margin-top:12px;background:#35121f;color:white;border:1px solid #c6a15b;font-weight:bold;cursor:pointer}
-.cart-open{position:fixed;bottom:20px;left:15px;z-index:9;background:#c6a15b;padding:15px 20px;border:0;border-radius:30px;font-weight:bold}
-.cart-panel{display:none;position:fixed;z-index:10;bottom:75px;left:12px;right:12px;max-width:480px;margin:auto;background:#fffaf2;border:2px solid #c6a15b;border-radius:12px;padding:20px;max-height:75vh;overflow:auto}
+.cart-open{position:fixed;bottom:100px;left:15px;z-index:9;background:#c6a15b;padding:15px 20px;border:0;border-radius:30px;font-weight:bold}
+.cart-panel{display:none;position:fixed;z-index:10;bottom:155px;left:12px;right:12px;max-width:480px;margin:auto;background:#fffaf2;border:2px solid #c6a15b;border-radius:12px;padding:20px;max-height:75vh;overflow:auto}
 .cart-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ddd}
 .cart-line button{background:#35121f;color:white;border:0;padding:8px 12px;border-radius:5px}
 .cart-panel label{display:block;margin-top:12px}
