@@ -63,25 +63,15 @@ painel.innerHTML = `
   <button type="button" id="copiar-chave-pix">Copiar chave PIX</button>
   <small id="pix-copia-status"></small>
 </div>
-<div id="pix-comprovante-area" hidden>
-<label for="comprovante-pix">Comprovante do PIX</label>
-<input id="comprovante-pix" type="file" accept="image/*,.pdf">
-<small>Envie uma foto ou PDF de até 5 MB.</small>
-</div>
 <button class="cart-send">Enviar pedido pelo WhatsApp</button>`;
 document.body.appendChild(painel);
 
 const campoPagamento = painel.querySelector("#pagamento");
-const areaComprovante = painel.querySelector("#pix-comprovante-area");
 const areaDadosPix = painel.querySelector("#pix-dados");
 
 campoPagamento.addEventListener("change", () => {
   const ehPix = campoPagamento.value === "Pix";
   areaDadosPix.hidden = (ehPix === false);
-  areaComprovante.hidden = (ehPix === false);
-  if (ehPix === false) {
-    painel.querySelector("#comprovante-pix").value = "";
-  }
 });
 
 
@@ -335,57 +325,6 @@ painel.querySelector(".cart-send").onclick = async () => {
     return;
   }
 
-  let janelaWhatsApp = null;
-  let caminhoComprovante = "";
-  let falhaUploadComprovante = false;
-
-  if (pagamento === "Pix") {
-    const arquivoPix = painel.querySelector("#comprovante-pix").files[0];
-
-    if (arquivoPix === undefined) {
-      alert("Anexe o comprovante do PIX.");
-      return;
-    }
-
-    if (arquivoPix.size > 5 * 1024 * 1024) {
-      alert("O comprovante deve ter no máximo 5 MB.");
-      return;
-    }
-
-    if (arquivoPix.type.startsWith("image/") === false &&
-        arquivoPix.type !== "application/pdf") {
-      alert("Envie uma imagem ou um arquivo PDF.");
-      return;
-    }
-
-    janelaWhatsApp = window.open("about:blank", "_blank");
-
-    if (janelaWhatsApp === null) {
-      alert("Permita a abertura de novas janelas para enviar o pedido.");
-      return;
-    }
-
-    const nomeSeguro = arquivoPix.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-    const caminho = Date.now() + "-" + nomeSeguro;
-
-    try {
-      const { data, error } = await supabaseClient.storage
-        .from("comprovantes-pix")
-        .upload(caminho, arquivoPix, {
-          cacheControl: "3600",
-          upsert: false,
-          contentType: arquivoPix.type
-        });
-
-      if (error) throw error;
-      caminhoComprovante = data.path;
-
-    } catch (erro) {
-      console.error("Erro ao enviar comprovante PIX:", erro);
-      falhaUploadComprovante = true;
-      alert("Não foi possível armazenar o comprovante. O pedido será enviado mesmo assim. Anexe o comprovante diretamente na conversa do WhatsApp.");
-    }
-  }
 
   let msg = "Olá! Meu pedido na Delícias da Nanda:\n\n";
 
@@ -424,21 +363,11 @@ painel.querySelector(".cart-send").onclick = async () => {
 
   msg += "\n\nPor favor, confirme meu pedido.";
 
-  if (caminhoComprovante) {
-    msg += `\nComprovante PIX armazenado: ${caminhoComprovante}`;
-  }
-  if (falhaUploadComprovante) {
-    msg += "\nO comprovante PIX será enviado diretamente pelo WhatsApp.";
-  }
 
   const urlWhatsApp =
     "https://wa.me/5517992765498?text=" + encodeURIComponent(msg);
 
-  if (janelaWhatsApp !== null) {
-    janelaWhatsApp.location.href = urlWhatsApp;
-  } else {
-    window.open(urlWhatsApp, "_blank");
-  }
+  window.open(urlWhatsApp, "_blank");
 };
 
 painel.querySelector("#tipo").addEventListener("change", atualizar);
