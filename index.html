@@ -123,13 +123,31 @@ footer{background:#241019;color:#e9ddcf;padding:30px 7%;display:flex;justify-con
   cursor:pointer;
 }
 
+
+/* Navegação destacada: Cardápio e Bebidas */
+header nav {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header nav .menu-nav-btn {
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:13px 20px;background:var(--wine);color:#fffaf2;
+  border:2px solid var(--gold);text-decoration:none;
+  font-weight:bold;letter-spacing:1px;border-radius:8px;
+}
+header nav .menu-nav-btn:hover {background:#542033}
+#bebidas {scroll-margin-top:20px}
+
 </style>
 </head>
 <body>
 <div class="top"><span>OLÍMPIA · SÃO PAULO</span><span>Todos os dias · 15h às 00h</span></div>
 <header>
 <a class="brand" href="#">Delícias da Nanda<small>Sabor que acolhe</small></a>
-<nav><a href="#inicio">Início</a><a href="#cardapio">Cardápio</a><a href="#entrega">Como pedir</a><a href="#contato">Contato</a></nav>
+<nav>
+<a href="#inicio">Início</a>
+<a class="menu-nav-btn" href="#cardapio">🍽️ CARDÁPIO</a>
+<a class="menu-nav-btn" href="#bebidas">🥤 BEBIDAS</a>
+<a href="#entrega">Como pedir</a>
+<a href="#contato">Contato</a>
+</nav>
 </header>
 <main>
 <section class="hero" id="inicio">
@@ -150,9 +168,15 @@ footer{background:#241019;color:#e9ddcf;padding:30px 7%;display:flex;justify-con
 <div class="cards" id="lista-pratos">
 <p>Carregando nosso cardápio...</p>
 </div>
-<h2>🥤 Bebidas</h2>
-<div class="cards" id="lista-bebidas"><p>Carregando bebidas...</p></div>
 <div id="area-meu-pedido"></div>
+</section>
+<section class="menu" id="bebidas">
+<div class="section-head">
+<div class="kicker">Para acompanhar</div>
+<h2>🥤 Bebidas</h2>
+<p>Escolha sua bebida favorita.</p>
+</div>
+<div class="cards" id="lista-bebidas"><p>Carregando bebidas...</p></div>
 </section>
 <section class="promo"><div class="kicker">Delícias da Nanda</div><h2>Seu próximo prato favorito está aqui.</h2><p>Chame no WhatsApp para consultar os pratos disponíveis hoje.</p><a class="btn" href="https://wa.me/5517992765498?text=Quais%20pratos%20estao%20disponiveis%20hoje">Consultar cardápio</a></section>
 <section id="entrega"><div class="section-head"><div class="kicker">Praticidade para você</div><h2>Peça do seu jeito</h2></div><div class="steps">
