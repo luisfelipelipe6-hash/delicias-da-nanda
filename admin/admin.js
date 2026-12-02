@@ -318,6 +318,7 @@ async function abrirPainel() {
   campo("painel").hidden = false;
   mensagem("");
   await carregarPratos();
+  await carregarBebidas();
 }
 
 campo("entrar").onclick = async () => {
@@ -367,3 +368,245 @@ async function iniciar() {
 }
 
 iniciar();
+
+
+// ===== GERENCIAMENTO DE BEBIDAS =====
+
+let bebidas = [];
+let bebidaEditando = null;
+let bebidaImagemAtual = "";
+
+async function carregarBebidas() {
+  const area = campo("lista-bebidas");
+  area.innerHTML = "<p>Carregando bebidas...</p>";
+
+  const { data, error } = await supabaseClient
+    .from("bebidas")
+    .select("*")
+    .order("id", { ascending: true });
+
+  if (error) {
+    area.innerHTML = "<p>Erro ao carregar bebidas.</p>";
+    alert("Erro ao carregar bebidas: " + error.message);
+    return;
+  }
+
+  bebidas = data || [];
+  mostrarBebidas();
+}
+
+function mostrarBebidas() {
+  const area = campo("lista-bebidas");
+  area.innerHTML = "";
+
+  if (!bebidas.length) {
+    area.innerHTML = "<p>Nenhuma bebida cadastrada.</p>";
+    return;
+  }
+
+  bebidas.forEach(bebida => {
+    const item = document.createElement("article");
+    item.className = "prato";
+
+    item.innerHTML = `
+      ${bebida.imagem ? `<img src="${escapar(bebida.imagem)}" alt="${escapar(bebida.nome)}">` : ""}
+      <h3>${escapar(bebida.nome)}</h3>
+      <p class="preco">${Number(bebida.preco).toLocaleString("pt-BR", {style:"currency",currency:"BRL"})}</p>
+      <p>${bebida.ativo ? "Disponível" : "Indisponível"}</p>
+      <button data-acao="editar">Editar</button>
+      <button data-acao="status">${bebida.ativo ? "Desativar" : "Ativar"}</button>
+      <button data-acao="excluir">Excluir</button>
+    `;
+
+    item.querySelector('[data-acao="editar"]').onclick =
+      () => editarBebida(bebida.id);
+
+    item.querySelector('[data-acao="status"]').onclick =
+      () => alterarStatusBebida(bebida);
+
+    item.querySelector('[data-acao="excluir"]').onclick =
+      () => excluirBebida(bebida);
+
+    area.appendChild(item);
+  });
+}
+
+function limparBebida() {
+  campo("bebida-nome").value = "";
+  campo("bebida-preco").value = "";
+  campo("bebida-imagem").value = "";
+  campo("bebida-preview").src = "";
+  campo("bebida-preview").hidden = true;
+
+  bebidaImagemAtual = "";
+  bebidaEditando = null;
+
+  campo("bebida-salvar").textContent = "Salvar bebida";
+  campo("bebida-cancelar").hidden = true;
+}
+
+function editarBebida(id) {
+  const bebida = bebidas.find(item => item.id === id);
+  if (!bebida) return;
+
+  bebidaEditando = id;
+  bebidaImagemAtual = bebida.imagem || "";
+
+  campo("bebida-nome").value = bebida.nome;
+  campo("bebida-preco").value = bebida.preco;
+  campo("bebida-imagem").value = "";
+
+  campo("bebida-preview").src = bebidaImagemAtual;
+  campo("bebida-preview").hidden = !bebidaImagemAtual;
+
+  campo("bebida-salvar").textContent = "Salvar alterações";
+  campo("bebida-cancelar").hidden = false;
+
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+campo("bebida-imagem").addEventListener("change", () => {
+  const arquivo = campo("bebida-imagem").files[0];
+  if (!arquivo) return;
+
+  if (!arquivo.type.startsWith("image/")) {
+    alert("Escolha uma imagem válida.");
+    campo("bebida-imagem").value = "";
+    return;
+  }
+
+  if (arquivo.size > 5 * 1024 * 1024) {
+    alert("A imagem deve ter no máximo 5 MB.");
+    campo("bebida-imagem").value = "";
+    return;
+  }
+
+  campo("bebida-preview").src = URL.createObjectURL(arquivo);
+  campo("bebida-preview").hidden = false;
+});
+
+async function enviarImagemBebida(arquivo) {
+  const nomeSeguro = arquivo.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+  const caminho = "bebidas/" + Date.now() + "-" + nomeSeguro;
+
+  const {data, error} = await supabaseClient.storage
+    .from("imagens-pratos")
+    .upload(caminho, arquivo, {
+      cacheControl: "3600",
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  const {data: publica} = supabaseClient.storage
+    .from("imagens-pratos")
+    .getPublicUrl(data.path);
+
+  return publica.publicUrl;
+}
+
+async function salvarBebida() {
+  const nome = campo("bebida-nome").value.trim();
+  const precoTexto = campo("bebida-preco").value;
+  const arquivo = campo("bebida-imagem").files[0];
+
+  if (!nome) {
+    alert("Informe o nome da bebida.");
+    return;
+  }
+
+  if (precoTexto === "" ||
+      !Number.isFinite(Number(precoTexto)) ||
+      Number(precoTexto) < 0) {
+    alert("Informe um preço válido.");
+    return;
+  }
+
+  if (arquivo && (!arquivo.type.startsWith("image/") ||
+      arquivo.size > 5 * 1024 * 1024)) {
+    alert("Escolha uma imagem válida de até 5 MB.");
+    return;
+  }
+
+  const botao = campo("bebida-salvar");
+  botao.disabled = true;
+
+  try {
+    let imagem = bebidaImagemAtual;
+
+    if (arquivo) {
+      botao.textContent = "Enviando foto...";
+      imagem = await enviarImagemBebida(arquivo);
+    }
+
+    botao.textContent = "Salvando...";
+
+    const dados = {
+      nome,
+      preco: Number(precoTexto),
+      imagem,
+      ativo: true
+    };
+
+    let resultado;
+
+    if (bebidaEditando !== null) {
+      delete dados.ativo;
+
+      resultado = await supabaseClient
+        .from("bebidas")
+        .update(dados)
+        .eq("id", bebidaEditando);
+    } else {
+      resultado = await supabaseClient
+        .from("bebidas")
+        .insert(dados);
+    }
+
+    if (resultado.error) throw resultado.error;
+
+    limparBebida();
+    await carregarBebidas();
+    alert("Bebida salva com sucesso!");
+
+  } catch (error) {
+    alert("Erro ao salvar bebida: " + error.message);
+  } finally {
+    botao.disabled = false;
+    botao.textContent =
+      bebidaEditando !== null ? "Salvar alterações" : "Salvar bebida";
+  }
+}
+
+async function alterarStatusBebida(bebida) {
+  const {error} = await supabaseClient
+    .from("bebidas")
+    .update({ativo: !bebida.ativo})
+    .eq("id", bebida.id);
+
+  if (error) {
+    alert("Erro ao alterar bebida: " + error.message);
+    return;
+  }
+
+  await carregarBebidas();
+}
+
+async function excluirBebida(bebida) {
+  if (!confirm("Deseja excluir " + bebida.nome + "?")) return;
+
+  const {error} = await supabaseClient
+    .from("bebidas")
+    .delete()
+    .eq("id", bebida.id);
+
+  if (error) {
+    alert("Erro ao excluir bebida: " + error.message);
+    return;
+  }
+
+  await carregarBebidas();
+}
+
+campo("bebida-salvar").onclick = salvarBebida;
+campo("bebida-cancelar").onclick = limparBebida;

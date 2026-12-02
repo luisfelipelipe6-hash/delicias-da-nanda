@@ -144,7 +144,7 @@ function atualizar() {
         return `
           <div class="cart-line">
             <div>
-              <strong>${escapar(item.nome)}</strong><br>
+              <strong>${item.tipo === "bebida" || item.tipo === "Bebida" ? "🥤 BEBIDA" : "🍽️ PRATO"} — ${escapar(item.nome)}</strong><br>
               <small>${precoUnitario} × ${item.quantidade}</small><br>
               <strong>Subtotal: ${subtotal}</strong>
             </div>
@@ -165,8 +165,8 @@ function atualizar() {
   const taxaEntrega = painel.querySelector("#tipo").value === "Delivery" ? 5 : 0;
   const totalFinal = total + taxaEntrega;
   const resumo = todosTemPreco
-    ? `Pratos: ${formatarMoeda(total)}`
-    : `Subtotal parcial dos pratos: ${formatarMoeda(total)}`;
+    ? `Itens: ${formatarMoeda(total)}`
+    : `Subtotal parcial dos itens: ${formatarMoeda(total)}`;
 
   painel.querySelector("#total").innerHTML =
     lista.length === 0
@@ -174,29 +174,36 @@ function atualizar() {
       : `${resumo}<br>Entrega: ${formatarMoeda(taxaEntrega)}<br><strong>Total: ${formatarMoeda(totalFinal)}${todosTemPreco ? "" : " (parcial)"}</strong>`;
 }
 
-function adicionarAoCarrinho(prato) {
-  const id = String(prato.id);
-  const precoNormal = prato.preco === null || prato.preco === ""
-    ? null
-    : Number(prato.preco);
+function adicionarAoCarrinho(produto, tipo = "prato") {
+  const id = tipo + "-" + String(produto.id);
+  const preco = Number(produto.preco);
+  const precoValido = produto.preco !== null &&
+    produto.preco !== "" && Number.isFinite(preco);
 
-  const precoPromo = prato.preco_promocional === null || prato.preco_promocional === ""
-    ? null
-    : Number(prato.preco_promocional);
+  let precoFinal = precoValido ? preco : null;
 
-  const promocaoValida = prato.promocao_ativa === true &&
-    Number.isFinite(precoNormal) &&
-    Number.isFinite(precoPromo) &&
-    precoPromo > 0 &&
-    precoPromo < precoNormal;
+  if (tipo === "prato") {
+    const normal = produto.preco === null || produto.preco === ""
+      ? null : Number(produto.preco);
+    const promocional = produto.preco_promocional === null ||
+      produto.preco_promocional === ""
+      ? null : Number(produto.preco_promocional);
 
-  const preco = promocaoValida ? precoPromo : precoNormal;
+    const promocaoValida = produto.promocao_ativa === true &&
+      Number.isFinite(normal) &&
+      Number.isFinite(promocional) &&
+      promocional > 0 && promocional < normal;
+
+    precoFinal = promocaoValida ? promocional : normal;
+    if (!Number.isFinite(precoFinal)) precoFinal = null;
+  }
 
   if (!carrinho[id]) {
     carrinho[id] = {
       id,
-      nome: prato.nome,
-      preco: Number.isFinite(preco) ? preco : null,
+      nome: produto.nome,
+      tipo: tipo === "bebida" ? "Bebida" : "Prato",
+      preco: precoFinal,
       quantidade: 0
     };
   }
@@ -284,7 +291,7 @@ async function carregarCardapio() {
       const botao = document.createElement("button");
       botao.className = "add-cart";
       botao.textContent = "＋ Adicionar ao pedido";
-      botao.onclick = () => adicionarAoCarrinho(prato);
+      botao.onclick = () => adicionarAoCarrinho(prato, "prato");
 
       info.append(nome, descricao, preco, botao);
       card.appendChild(info);
@@ -295,6 +302,67 @@ async function carregarCardapio() {
     console.error("Erro ao carregar cardápio:", error);
     lista.textContent =
       "Não foi possível carregar o cardápio. Tente novamente mais tarde.";
+  }
+}
+
+
+async function carregarBebidas() {
+  const area = document.getElementById("lista-bebidas");
+  if (!area) return;
+
+  area.innerHTML = "<p>Carregando bebidas...</p>";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("bebidas")
+      .select("id,nome,preco,imagem,ativo")
+      .eq("ativo", true)
+      .order("id", { ascending: true });
+
+    if (error) throw error;
+
+    area.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      area.textContent = "Nenhuma bebida disponível no momento.";
+      return;
+    }
+
+    data.forEach(bebida => {
+      const card = document.createElement("article");
+      card.className = "food-card";
+
+      if (bebida.imagem) {
+        const foto = document.createElement("img");
+        foto.className = "prato-foto";
+        foto.src = bebida.imagem;
+        foto.alt = bebida.nome || "Bebida";
+        foto.loading = "lazy";
+        card.appendChild(foto);
+      }
+
+      const info = document.createElement("div");
+      info.className = "food-info";
+
+      const nome = document.createElement("h3");
+      nome.textContent = bebida.nome || "Bebida";
+
+      const preco = document.createElement("div");
+      preco.className = "price";
+      preco.textContent = formatarMoeda(bebida.preco);
+
+      const botao = document.createElement("button");
+      botao.className = "add-cart";
+      botao.textContent = "＋ Adicionar ao pedido";
+      botao.onclick = () => adicionarAoCarrinho(bebida, "bebida");
+
+      info.append(nome, preco, botao);
+      card.appendChild(info);
+      area.appendChild(card);
+    });
+  } catch (error) {
+    console.error("Erro ao carregar bebidas:", error);
+    area.textContent = "Não foi possível carregar as bebidas.";
   }
 }
 
@@ -327,7 +395,7 @@ painel.querySelector(".cart-send").onclick = async () => {
   const lista = Object.values(carrinho);
 
   if (!lista.length) {
-    alert("Adicione um prato primeiro.");
+    alert("Adicione um prato ou uma bebida primeiro.");
     return;
   }
 
@@ -352,7 +420,7 @@ painel.querySelector(".cart-send").onclick = async () => {
   msg += "📋 *RESUMO DO SEU PEDIDO*\n\n";
 
   lista.forEach(item => {
-    msg += `• *${item.nome}*\n`;
+    msg += `• *${item.nome}* (${item.tipo || "Prato"})\n`;
     msg += `  Quantidade: ${item.quantidade} unidade(s)\n`;
 
     if (item.preco !== null) {
@@ -368,7 +436,6 @@ painel.querySelector(".cart-send").onclick = async () => {
     (s, item) => s + (item.preco === null ? 0 : item.preco * item.quantidade),
     0
   );
-
   const taxaEntrega = tipo === "Delivery" ? 5 : 0;
   const valorTotal = total + taxaEntrega;
 
@@ -433,3 +500,4 @@ painel.querySelector(".cart-send").onclick = async () => {
 painel.querySelector("#tipo").addEventListener("change", atualizar);
 atualizar();
 carregarCardapio();
+carregarBebidas();
