@@ -15,7 +15,11 @@ const css = document.createElement("style");
 css.textContent = `
 .add-cart{width:100%;padding:13px;margin-top:12px;background:#35121f;color:white;border:1px solid #c6a15b;font-weight:bold;cursor:pointer}
 .cart-open{display:block;position:static;width:100%;max-width:320px;margin:25px auto 0;background:#c6a15b;padding:16px 20px;border:0;border-radius:30px;font-weight:bold;cursor:pointer}
-.cart-panel{display:none;position:fixed;z-index:10;bottom:20px;left:12px;right:12px;max-width:480px;margin:auto;background:#fffaf2;border:2px solid #c6a15b;border-radius:12px;padding:20px;max-height:75vh;overflow:auto}
+.cart-panel{display:none;position:fixed;z-index:9999;inset:0;margin:auto;background:#fffaf2;border:0;border-radius:0;padding:20px;max-height:100vh;overflow-y:auto;box-sizing:border-box}
+.cart-panel #fechar{background:#35121f;color:#fffaf2;border:1px solid #c6a15b;border-radius:8px;padding:10px 18px;font-weight:bold;cursor:pointer}
+.cart-panel h2{color:#35121f;margin:22px 0}
+.cart-panel .cart-send{border-radius:8px;padding:17px;font-size:16px;font-weight:bold;cursor:pointer}
+@media(min-width:600px){.cart-panel{inset:20px;max-width:520px;max-height:calc(100vh - 40px);border:2px solid #c6a15b;border-radius:14px;padding:24px}}
 .cart-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ddd}
 .cart-line button{background:#35121f;color:white;border:0;padding:8px 12px;border-radius:5px}
 .cart-panel label{display:block;margin-top:12px}
