@@ -148,7 +148,7 @@ function atualizar() {
         return `
           <div class="cart-line">
             <div>
-              <strong>${item.tipo === "bebida" || item.tipo === "Bebida" ? "🥤 BEBIDA" : "🍽️ PRATO"} — ${escapar(item.nome)}</strong><br>
+              <strong>${item.tipo === "Combo" ? "🎁 COMBO" : (item.tipo === "bebida" || item.tipo === "Bebida" ? "🥤 BEBIDA" : "🍽️ PRATO")} — ${escapar(item.nome)}</strong><br>
               <small>${precoUnitario} × ${item.quantidade}</small><br>
               <strong>Subtotal: ${subtotal}</strong>
             </div>
@@ -186,7 +186,7 @@ function adicionarAoCarrinho(produto, tipo = "prato") {
 
   let precoFinal = precoValido ? preco : null;
 
-  if (tipo === "prato") {
+  if (tipo === "prato" || tipo === "bebida") {
     const normal = produto.preco === null || produto.preco === ""
       ? null : Number(produto.preco);
     const promocional = produto.preco_promocional === null ||
@@ -239,6 +239,7 @@ async function carregarCardapio() {
     data.forEach(prato => {
       const card = document.createElement("article");
       card.className = "food-card";
+
 
       const info = document.createElement("div");
       info.className = "food-info";
@@ -313,29 +314,20 @@ async function carregarCardapio() {
 async function carregarBebidas() {
   const area = document.getElementById("lista-bebidas");
   if (!area) return;
-
   area.innerHTML = "<p>Carregando bebidas...</p>";
-
   try {
-    const { data, error } = await supabaseClient
-      .from("bebidas")
-      .select("id,nome,preco,imagem,ativo")
-      .eq("ativo", true)
-      .order("id", { ascending: true });
-
+    const {data,error} = await supabaseClient.from("bebidas")
+      .select("id,nome,preco,preco_promocional,promocao_ativa,imagem,ativo")
+      .eq("ativo",true).order("id",{ascending:true});
     if (error) throw error;
-
     area.innerHTML = "";
-
-    if (!data || data.length === 0) {
+    if (!data || !data.length) {
       area.textContent = "Nenhuma bebida disponível no momento.";
       return;
     }
-
     data.forEach(bebida => {
       const card = document.createElement("article");
       card.className = "food-card";
-
       if (bebida.imagem) {
         const foto = document.createElement("img");
         foto.className = "prato-foto";
@@ -344,29 +336,160 @@ async function carregarBebidas() {
         foto.loading = "lazy";
         card.appendChild(foto);
       }
-
       const info = document.createElement("div");
       info.className = "food-info";
-
       const nome = document.createElement("h3");
       nome.textContent = bebida.nome || "Bebida";
-
       const preco = document.createElement("div");
       preco.className = "price";
-      preco.textContent = formatarMoeda(bebida.preco);
-
+      const normal = Number(bebida.preco);
+      const promo = Number(bebida.preco_promocional);
+      const valida = bebida.promocao_ativa === true &&
+        Number.isFinite(normal) && Number.isFinite(promo) &&
+        promo > 0 && promo < normal;
+      if (valida) {
+        const faixa = document.createElement("div");
+        faixa.className = "promo-badge";
+        faixa.textContent = "🔥 PROMOÇÃO";
+        card.appendChild(faixa);
+        preco.innerHTML = `<span class="price-old">${formatarMoeda(normal)}</span><span class="price-promo">${formatarMoeda(promo)}</span>`;
+      } else {
+        preco.textContent = formatarMoeda(bebida.preco);
+      }
       const botao = document.createElement("button");
       botao.className = "add-cart";
       botao.textContent = "＋ Adicionar ao pedido";
-      botao.onclick = () => adicionarAoCarrinho(bebida, "bebida");
-
-      info.append(nome, preco, botao);
+      botao.onclick = () => adicionarAoCarrinho(bebida,"bebida");
+      info.append(nome,preco,botao);
       card.appendChild(info);
       area.appendChild(card);
     });
-  } catch (error) {
-    console.error("Erro ao carregar bebidas:", error);
+  } catch(error) {
+    console.error("Erro ao carregar bebidas:",error);
     area.textContent = "Não foi possível carregar as bebidas.";
+  }
+}
+
+async function carregarCombosPublicos() {
+  const area = document.getElementById("lista-combos-publico");
+  if (!area) return;
+  try {
+    const [rCombos,rPratos,rBebidas] = await Promise.all([
+      supabaseClient.from("promocoes_combinadas").select("*")
+        .eq("ativo",true).eq("promocao_ativa",true).order("id",{ascending:true}),
+      supabaseClient.from("pratos").select("id,nome,imagem,ativo").eq("ativo",true),
+      supabaseClient.from("bebidas").select("id,nome,imagem,ativo").eq("ativo",true)
+    ]);
+    if (rCombos.error) throw rCombos.error;
+    if (rPratos.error) throw rPratos.error;
+    if (rBebidas.error) throw rBebidas.error;
+
+    area.innerHTML = "";
+    const pratosMap = new Map((rPratos.data || []).map(x => [String(x.id),x]));
+    const bebidasMap = new Map((rBebidas.data || []).map(x => [String(x.id),x]));
+    const combos = (rCombos.data || []).filter(c =>
+      pratosMap.has(String(c.prato_id)) && bebidasMap.has(String(c.bebida_id))
+    );
+
+    if (!combos.length) {
+      area.textContent = "Novos combos especiais em breve!";
+      return;
+    }
+
+    combos.forEach(combo => {
+      const prato = pratosMap.get(String(combo.prato_id));
+      const bebida = bebidasMap.get(String(combo.bebida_id));
+      const card = document.createElement("article");
+      card.className = "food-card";
+
+      if (!document.getElementById("estilo-promocao-combo")) {
+        const estilo = document.createElement("style");
+        estilo.id = "estilo-promocao-combo";
+        estilo.textContent = `
+          .combo-promo-badge {
+            display: inline-block;
+            background: #d62828;
+            color: white;
+            font-weight: bold;
+            padding: 7px 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            animation: pulsarCombo 1s infinite;
+          }
+          @keyframes pulsarCombo {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+          }
+        `;
+        document.head.appendChild(estilo);
+      }
+
+      if (combo.promocao_ativa === true) {
+        const selo = document.createElement("span");
+        selo.className = "combo-promo-badge";
+        selo.textContent = "🔥 PROMOÇÃO";
+        card.appendChild(selo);
+      }
+
+      const fotos = document.createElement("div");
+      fotos.style.display = "grid";
+      fotos.style.gridTemplateColumns =
+        prato.imagem && bebida.imagem ? "1fr 1fr" : "1fr";
+      fotos.style.gap = "6px";
+      fotos.style.marginBottom = "12px";
+
+      [
+        { src: prato.imagem, alt: prato.nome },
+        { src: bebida.imagem, alt: bebida.nome }
+      ].forEach(dado => {
+        if (!dado.src) return;
+        const img = document.createElement("img");
+        img.src = dado.src;
+        img.alt = dado.alt || "Foto do combo";
+        img.loading = "lazy";
+        img.style.width = "100%";
+        img.style.height = "180px";
+        img.style.objectFit = "cover";
+        img.style.borderRadius = "12px";
+        fotos.appendChild(img);
+      });
+
+      if (fotos.children.length) card.appendChild(fotos);
+
+      const info = document.createElement("div");
+      info.className = "food-info";
+      const nome = document.createElement("h3");
+      nome.textContent = "🎁 " + (combo.nome || "Combo especial");
+      const descricao = document.createElement("p");
+      descricao.textContent = prato.nome + " + " + bebida.nome;
+      const preco = document.createElement("div");
+      preco.className = "price";
+      preco.textContent = formatarMoeda(combo.preco_promocional);
+      const botao = document.createElement("button");
+      botao.className = "add-cart";
+      botao.textContent = "＋ Adicionar combo ao pedido";
+      botao.onclick = () => {
+        const id = "combo-" + combo.id;
+        if (!carrinho[id]) {
+          carrinho[id] = {
+            id,
+            nome: (combo.nome || "Combo especial") + ": " + prato.nome + " + " + bebida.nome,
+            tipo: "Combo",
+            preco: Number(combo.preco_promocional),
+            quantidade: 0
+          };
+        }
+        carrinho[id].quantidade++;
+        atualizar();
+        painel.style.display = "block";
+      };
+      info.append(nome,descricao,preco,botao);
+      card.appendChild(info);
+      area.appendChild(card);
+    });
+  } catch(error) {
+    console.error("Erro ao carregar combos:",error);
+    area.textContent = "Não foi possível carregar os combos.";
   }
 }
 
@@ -505,3 +628,4 @@ painel.querySelector("#tipo").addEventListener("change", atualizar);
 atualizar();
 carregarCardapio();
 carregarBebidas();
+carregarCombosPublicos();

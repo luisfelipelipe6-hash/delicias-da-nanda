@@ -54,6 +54,8 @@
 <h2>🥤 Cadastrar bebida</h2>
 <input id="bebida-nome" placeholder="Nome da bebida">
 <input id="bebida-preco" type="number" min="0" step="0.01" placeholder="Preço (R$)">
+<input id="bebida-preco-promocional" type="number" min="0" step="0.01" placeholder="Preço promocional (R$)">
+<label><input id="bebida-promocao-ativa" type="checkbox"> 🔥 Ativar promoção desta bebida</label>
 <label for="bebida-imagem">Foto da bebida</label>
 <input id="bebida-imagem" type="file" accept="image/*">
 <img id="bebida-preview" hidden alt="Prévia da bebida" style="max-width:180px;border-radius:10px;">
@@ -66,6 +68,23 @@
 <div id="lista-bebidas"></div>
 </section>
 
+
+<section class="formulario">
+<h2>🎁 Criar promoção combinada</h2>
+<input id="combo-nome" placeholder="Nome do combo">
+<label>Escolha o prato</label>
+<select id="combo-prato"><option value="">Selecione o prato</option></select>
+<label>Escolha a bebida</label>
+<select id="combo-bebida"><option value="">Selecione a bebida</option></select>
+<input id="combo-preco" type="number" min="0.01" step="0.01" placeholder="Preço especial do combo (R$)">
+<label><input id="combo-ativo" type="checkbox" checked> 🔥 Ativar promoção</label>
+<button id="combo-salvar">Salvar combo</button>
+<button id="combo-cancelar" hidden>Cancelar edição</button>
+</section>
+<section>
+<h2>🎁 Combos cadastrados</h2>
+<div id="lista-combos"></div>
+</section>
 <button id="sair">Sair do painel</button>
 
 </div>

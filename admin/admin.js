@@ -295,6 +295,7 @@ async function alterarStatus(prato) {
   }
 
   await carregarPratos();
+  if (typeof preencherOpcoesCombo === "function") preencherOpcoesCombo();
 }
 
 async function excluir(prato) {
@@ -319,6 +320,7 @@ async function abrirPainel() {
   mensagem("");
   await carregarPratos();
   await carregarBebidas();
+  await carregarCombos();
 }
 
 campo("entrar").onclick = async () => {
@@ -393,6 +395,7 @@ async function carregarBebidas() {
 
   bebidas = data || [];
   mostrarBebidas();
+  if (typeof preencherOpcoesCombo === "function") preencherOpcoesCombo();
 }
 
 function mostrarBebidas() {
@@ -412,6 +415,8 @@ function mostrarBebidas() {
       ${bebida.imagem ? `<img src="${escapar(bebida.imagem)}" alt="${escapar(bebida.nome)}">` : ""}
       <h3>${escapar(bebida.nome)}</h3>
       <p class="preco">${Number(bebida.preco).toLocaleString("pt-BR", {style:"currency",currency:"BRL"})}</p>
+      ${bebida.promocao_ativa && Number(bebida.preco_promocional) > 0 && Number(bebida.preco_promocional) < Number(bebida.preco)
+        ? `<p>🔥 PROMOÇÃO: ${Number(bebida.preco_promocional).toLocaleString("pt-BR", {style:"currency",currency:"BRL"})}</p>` : ""}
       <p>${bebida.ativo ? "Disponível" : "Indisponível"}</p>
       <button data-acao="editar">Editar</button>
       <button data-acao="status">${bebida.ativo ? "Desativar" : "Ativar"}</button>
@@ -434,6 +439,8 @@ function mostrarBebidas() {
 function limparBebida() {
   campo("bebida-nome").value = "";
   campo("bebida-preco").value = "";
+  campo("bebida-preco-promocional").value = "";
+  campo("bebida-promocao-ativa").checked = false;
   campo("bebida-imagem").value = "";
   campo("bebida-preview").src = "";
   campo("bebida-preview").hidden = true;
@@ -454,6 +461,8 @@ function editarBebida(id) {
 
   campo("bebida-nome").value = bebida.nome;
   campo("bebida-preco").value = bebida.preco;
+  campo("bebida-preco-promocional").value = bebida.preco_promocional ?? "";
+  campo("bebida-promocao-ativa").checked = bebida.promocao_ativa === true;
   campo("bebida-imagem").value = "";
 
   campo("bebida-preview").src = bebidaImagemAtual;
@@ -508,6 +517,8 @@ async function enviarImagemBebida(arquivo) {
 async function salvarBebida() {
   const nome = campo("bebida-nome").value.trim();
   const precoTexto = campo("bebida-preco").value;
+  const promoTexto = campo("bebida-preco-promocional").value;
+  const promoAtiva = campo("bebida-promocao-ativa").checked;
   const arquivo = campo("bebida-imagem").files[0];
 
   if (!nome) {
@@ -519,6 +530,12 @@ async function salvarBebida() {
       !Number.isFinite(Number(precoTexto)) ||
       Number(precoTexto) < 0) {
     alert("Informe um preço válido.");
+    return;
+  }
+
+  if (promoAtiva && (!promoTexto || !Number.isFinite(Number(promoTexto)) ||
+      Number(promoTexto) <= 0 || Number(promoTexto) >= Number(precoTexto))) {
+    alert("O preço promocional deve ser maior que zero e menor que o preço normal.");
     return;
   }
 
@@ -544,6 +561,8 @@ async function salvarBebida() {
     const dados = {
       nome,
       preco: Number(precoTexto),
+      preco_promocional: promoTexto ? Number(promoTexto) : null,
+      promocao_ativa: promoAtiva,
       imagem,
       ativo: true
     };
@@ -610,3 +629,166 @@ async function excluirBebida(bebida) {
 
 campo("bebida-salvar").onclick = salvarBebida;
 campo("bebida-cancelar").onclick = limparBebida;
+
+
+// ===== PROMOÇÕES COMBINADAS =====
+let combos = [];
+let comboEditando = null;
+
+async function carregarCombos() {
+  const area = campo("lista-combos");
+  if (!area) return;
+  area.textContent = "Carregando combos...";
+  const { data, error } = await supabaseClient
+    .from("promocoes_combinadas")
+    .select("*")
+    .order("id", {ascending:true});
+
+  if (error) {
+    area.textContent = "Erro ao carregar combos.";
+    console.error(error);
+    return;
+  }
+  combos = data || [];
+  mostrarCombos();
+  preencherOpcoesCombo();
+}
+
+function preencherOpcoesCombo() {
+  const pratoSelect = campo("combo-prato");
+  const bebidaSelect = campo("combo-bebida");
+  if (!pratoSelect || !bebidaSelect) return;
+
+  pratoSelect.innerHTML = '<option value="">Selecione o prato</option>';
+  bebidaSelect.innerHTML = '<option value="">Selecione a bebida</option>';
+
+  pratos.filter(p => p.ativo).forEach(p => {
+    const op = document.createElement("option");
+    op.value = p.id;
+    op.textContent = p.nome;
+    pratoSelect.appendChild(op);
+  });
+
+  bebidas.filter(b => b.ativo).forEach(b => {
+    const op = document.createElement("option");
+    op.value = b.id;
+    op.textContent = b.nome;
+    bebidaSelect.appendChild(op);
+  });
+}
+
+function mostrarCombos() {
+  const area = campo("lista-combos");
+  if (!area) return;
+  area.innerHTML = "";
+  if (!combos.length) {
+    area.textContent = "Nenhum combo cadastrado.";
+    return;
+  }
+
+  combos.forEach(combo => {
+    const prato = pratos.find(p => String(p.id) === String(combo.prato_id));
+    const bebida = bebidas.find(b => String(b.id) === String(combo.bebida_id));
+    const item = document.createElement("article");
+    item.className = "prato";
+    const nomePrato = prato ? prato.nome : "Prato removido";
+    const nomeBebida = bebida ? bebida.nome : "Bebida removida";
+    item.innerHTML = `
+      <h3>${escapar(combo.nome)}</h3>
+      <p>${escapar(nomePrato)} + ${escapar(nomeBebida)}</p>
+      <p class="preco">${Number(combo.preco_promocional).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</p>
+      <p>${combo.promocao_ativa === true && combo.ativo === true ? "Promoção ativa" : "Promoção inativa"}</p>
+      <button data-editar>Editar</button>
+      <button data-status>${combo.promocao_ativa === true ? "Desativar promoção" : "Ativar promoção"}</button>
+      <button data-excluir>Excluir</button>`;
+    item.querySelector("[data-editar]").onclick = () => editarCombo(combo);
+    item.querySelector("[data-status]").onclick = () => alterarStatusCombo(combo);
+    item.querySelector("[data-excluir]").onclick = () => excluirCombo(combo);
+    area.appendChild(item);
+  });
+}
+
+function limparCombo() {
+  campo("combo-nome").value = "";
+  campo("combo-prato").value = "";
+  campo("combo-bebida").value = "";
+  campo("combo-preco").value = "";
+  campo("combo-ativo").checked = true;
+  comboEditando = null;
+  campo("combo-salvar").textContent = "Salvar combo";
+  campo("combo-cancelar").hidden = true;
+}
+
+function editarCombo(combo) {
+  comboEditando = combo.id;
+  campo("combo-nome").value = combo.nome || "";
+  campo("combo-prato").value = combo.prato_id;
+  campo("combo-bebida").value = combo.bebida_id;
+  campo("combo-preco").value = combo.preco_promocional;
+  campo("combo-ativo").checked = combo.promocao_ativa === true;
+  campo("combo-salvar").textContent = "Salvar alterações";
+  campo("combo-cancelar").hidden = false;
+  campo("combo-nome").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+async function salvarCombo() {
+  const nome = campo("combo-nome").value.trim() || "Combo especial";
+  const prato_id = campo("combo-prato").value;
+  const bebida_id = campo("combo-bebida").value;
+  const preco = Number(campo("combo-preco").value);
+
+  if (!prato_id || !bebida_id || !Number.isFinite(preco) || preco <= 0) {
+    alert("Escolha um prato, uma bebida e informe um preço válido.");
+    return;
+  }
+
+  const dados = {
+    nome,
+    prato_id: Number(prato_id),
+    bebida_id: Number(bebida_id),
+    preco_promocional: preco,
+    promocao_ativa: campo("combo-ativo").checked,
+    ativo: campo("combo-ativo").checked
+  };
+
+  const botao = campo("combo-salvar");
+  botao.disabled = true;
+  try {
+    const resultado = comboEditando !== null
+      ? await supabaseClient.from("promocoes_combinadas").update(dados).eq("id", comboEditando)
+      : await supabaseClient.from("promocoes_combinadas").insert(dados);
+
+    if (resultado.error) throw resultado.error;
+    limparCombo();
+    await carregarCombos();
+    alert("Combo salvo com sucesso!");
+  } catch (error) {
+    alert("Erro ao salvar combo: " + error.message);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = comboEditando !== null ? "Salvar alterações" : "Salvar combo";
+  }
+}
+
+async function alterarStatusCombo(combo) {
+  const novoStatus = combo.promocao_ativa !== true;
+  const {error} = await supabaseClient
+    .from("promocoes_combinadas")
+    .update({ativo:novoStatus,promocao_ativa:novoStatus})
+    .eq("id",combo.id);
+  if (error) return alert("Erro: " + error.message);
+  await carregarCombos();
+}
+
+async function excluirCombo(combo) {
+  if (!confirm("Excluir o combo " + combo.nome + "?")) return;
+  const {error} = await supabaseClient
+    .from("promocoes_combinadas")
+    .delete()
+    .eq("id",combo.id);
+  if (error) return alert("Erro: " + error.message);
+  await carregarCombos();
+}
+
+campo("combo-salvar").onclick = salvarCombo;
+campo("combo-cancelar").onclick = limparCombo;
