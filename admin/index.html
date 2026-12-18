@@ -23,7 +23,16 @@
 <section id="login">
 <h2>Acesso administrativo</h2>
 <input id="email" type="email" placeholder="Seu e-mail">
-<input id="senha" type="password" placeholder="Sua senha">
+<div style="display:flex;gap:8px;align-items:center;">
+<input id="senha" type="password" placeholder="Sua senha" style="flex:1;min-width:0;">
+<button id="mostrar-senha" type="button" aria-label="Mostrar senha">👁️</button>
+</div>
+<button id="esqueci-senha" type="button">Esqueceu a senha?</button>
+<div id="recuperacao-senha" hidden>
+<h3>Cadastre sua nova senha</h3>
+<input id="nova-senha" type="password" placeholder="Digite a nova senha">
+<button id="salvar-nova-senha" type="button">Salvar nova senha</button>
+</div>
 <button id="entrar">Entrar</button>
 <p id="mensagem-login"></p>
 </section>

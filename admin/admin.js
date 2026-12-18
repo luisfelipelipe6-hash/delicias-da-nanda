@@ -350,6 +350,90 @@ campo("entrar").onclick = async () => {
   await abrirPainel();
 };
 
+
+// ===== VISUALIZAR SENHA =====
+campo("mostrar-senha").onclick = () => {
+  const senha = campo("senha");
+  const mostrar = senha.type === "password";
+  senha.type = mostrar ? "text" : "password";
+  campo("mostrar-senha").textContent = mostrar ? "🙈" : "👁️";
+  campo("mostrar-senha").setAttribute(
+    "aria-label", mostrar ? "Ocultar senha" : "Mostrar senha"
+  );
+};
+
+// ===== RECUPERAR SENHA =====
+campo("esqueci-senha").onclick = async () => {
+  const email = campo("email").value.trim();
+
+  if (!email) {
+    mensagem("Digite seu e-mail para receber o link de recuperação.");
+    campo("email").focus();
+    return;
+  }
+
+  const botao = campo("esqueci-senha");
+  botao.disabled = true;
+  mensagem("Enviando e-mail de recuperação...");
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: "https://delicias-da-nanda-1s2.pages.dev/admin/"
+    });
+
+    if (error) throw error;
+
+    mensagem("Se o e-mail estiver cadastrado, você receberá o link de recuperação. Confira também o spam.");
+  } catch (error) {
+    mensagem("Erro ao solicitar recuperação: " + error.message);
+  } finally {
+    botao.disabled = false;
+  }
+};
+
+// ===== CADASTRAR NOVA SENHA =====
+let recuperandoSenha = false;
+
+supabaseClient.auth.onAuthStateChange((evento) => {
+  if (evento === "PASSWORD_RECOVERY") {
+    recuperandoSenha = true;
+    campo("painel").hidden = true;
+    campo("login").hidden = false;
+    campo("recuperacao-senha").hidden = false;
+    mensagem("Digite sua nova senha.");
+  }
+});
+
+campo("salvar-nova-senha").onclick = async () => {
+  const novaSenha = campo("nova-senha").value;
+
+  if (novaSenha.length < 6) {
+    mensagem("A nova senha deve ter pelo menos 6 caracteres.");
+    return;
+  }
+
+  const botao = campo("salvar-nova-senha");
+  botao.disabled = true;
+
+  try {
+    const { error } = await supabaseClient.auth.updateUser({
+      password: novaSenha
+    });
+
+    if (error) throw error;
+
+    campo("nova-senha").value = "";
+    campo("recuperacao-senha").hidden = true;
+    mensagem("Senha alterada com sucesso!");
+    await abrirPainel();
+
+  } catch (error) {
+    mensagem("Erro ao alterar senha: " + error.message);
+  } finally {
+    botao.disabled = false;
+  }
+};
+
 campo("salvar").onclick = salvarPrato;
 campo("cancelar").onclick = limpar;
 
@@ -364,7 +448,7 @@ campo("sair").onclick = async () => {
 async function iniciar() {
   const { data } = await supabaseClient.auth.getSession();
 
-  if (data.session) {
+  if (data.session && !recuperandoSenha) {
     await abrirPainel();
   }
 }
