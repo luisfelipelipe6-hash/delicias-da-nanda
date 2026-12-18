@@ -267,15 +267,29 @@ async function carregarCardapio() {
         card.appendChild(foto);
       }
 
-      if (promocaoValida) {
-        const faixa = document.createElement("div");
-        faixa.className = "promo-badge";
-        faixa.textContent = "🔥 PROMOÇÃO";
-        card.appendChild(faixa);
-      }
+      const tituloLinha = document.createElement("div");
+      tituloLinha.style.display = "flex";
+      tituloLinha.style.alignItems = "center";
+      tituloLinha.style.flexWrap = "wrap";
+      tituloLinha.style.gap = "8px";
+      tituloLinha.style.marginBottom = "8px";
 
       const nome = document.createElement("h3");
       nome.textContent = prato.nome || "Prato";
+      nome.style.margin = "0";
+
+      tituloLinha.appendChild(nome);
+
+      if (promocaoValida) {
+        const faixa = document.createElement("span");
+        faixa.className = "promo-badge";
+        faixa.textContent = "🔥 PROMOÇÃO";
+        faixa.style.position = "static";
+        faixa.style.display = "inline-block";
+        faixa.style.fontSize = "11px";
+        faixa.style.padding = "5px 8px";
+        tituloLinha.appendChild(faixa);
+      }
 
       const descricao = document.createElement("p");
       descricao.textContent = prato.descricao || "";
@@ -298,7 +312,7 @@ async function carregarCardapio() {
       botao.textContent = "＋ Adicionar ao pedido";
       botao.onclick = () => adicionarAoCarrinho(prato, "prato");
 
-      info.append(nome, descricao, preco, botao);
+      info.append(tituloLinha, descricao, preco, botao);
       card.appendChild(info);
       lista.appendChild(card);
     });
