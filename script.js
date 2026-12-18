@@ -288,6 +288,15 @@ async function carregarCardapio() {
         faixa.style.display = "inline-block";
         faixa.style.fontSize = "11px";
         faixa.style.padding = "5px 8px";
+        faixa.animate([
+          { transform: "translateY(0) scale(1)", opacity: 1 },
+          { transform: "translateY(-4px) scale(1.08)", opacity: 0.85 },
+          { transform: "translateY(0) scale(1)", opacity: 1 }
+        ], {
+          duration: 900,
+          iterations: Infinity,
+          easing: "ease-in-out"
+        });
         tituloLinha.appendChild(faixa);
       }
 
